@@ -29,7 +29,7 @@ Opening the HTML files straight from disk won't load the sample data, because br
 | `data/template.csv` | Column template for loading your own file |
 | `tests/` | Browser-run engine tests |
 | `assets/base.css` | Shared tokens: colors, type, buttons (see `DESIGN.md`) |
-| `assets/fonts/` | Self-hosted Sofia Sans family (SIL Open Font License) |
+| `assets/fonts/` | Self-hosted Host Grotesk, variable 300–800 (SIL Open Font License) |
 | `assets/vendor/` | GSAP 3.15.1, ScrollTrigger, SplitText (GSAP standard no-charge license) |
 | `PRODUCT.md`, `DESIGN.md`, `.impeccable/surfaces/` | Product truth, the design system, and the landing page's direction contract |
 | `serve.py` | Local server with caching turned off |

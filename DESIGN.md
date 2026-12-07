@@ -22,10 +22,10 @@ Warm, earthy grounds with white actions. Dark sections swap the contextual `--in
 
 ## Type
 
-Self-hosted Sofia Sans family (OFL), in `assets/fonts/`:
-- Display: Sofia Sans Extra Condensed 800–900, uppercase, line-height .86–.95, max 6rem.
-- Labels and buttons: Sofia Sans Semi Condensed 700.
-- Text: Sofia Sans 400–500. Tabular figures for prices and day counts.
+One family, after the Squarespace portfolio page (pinned by the founder 2026-12-07). Squarespace uses Clarkson, which is proprietary; Host Grotesk (OFL, variable 300–800) is the free near-match, self-hosted in `assets/fonts/host-grotesk-latin(-ext).woff2`.
+- Display: weight 300, sentence case, line-height 1.02, letter-spacing about -0.045em to -0.05em, max 6rem.
+- Labels and buttons: weight 500, uppercase, .72–.86rem, letter-spacing .05–.08em.
+- Text: 400–500. Wordmark 600, tracking -0.04em. Tabular figures for prices and day counts.
 
 ## Shape and rules
 
