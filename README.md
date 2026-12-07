@@ -22,13 +22,16 @@ Opening the HTML files straight from disk won't load the sample data, because br
 
 | Path | What it is |
 |---|---|
-| `index.html`, `assets/site.css`, `assets/site.js` | Landing page: scroll-driven color shifts, a phone thread that ages as you scroll, and the water-bead backdrop |
+| `index.html`, `assets/site.css`, `assets/site.js` | Landing page, set like a detailing-product label. The hero table runs the real engine on the sample shop; GSAP drives the entrance, heading reveals and the pinned "One price, one week" scene |
 | `demo.html`, `assets/app.css`, `src/app.js` | Demo UI: summary, list, evidence, draft, outcomes. Review state is saved in this browser only. |
 | `src/engine.js` | Pure rules engine: CSV parsing, validation, duplicates, opportunity rules, drafts, totals |
 | `data/sample-shop.csv` | Synthetic shop data, including deliberate bad rows and edge cases |
 | `data/template.csv` | Column template for loading your own file |
 | `tests/` | Browser-run engine tests |
-| `assets/base.css` | Shared colors and type |
+| `assets/base.css` | Shared tokens: colors, type, buttons (see `DESIGN.md`) |
+| `assets/fonts/` | Self-hosted Sofia Sans family (SIL Open Font License) |
+| `assets/vendor/` | GSAP 3.15.1, ScrollTrigger, SplitText (GSAP standard no-charge license) |
+| `PRODUCT.md`, `DESIGN.md`, `.impeccable/surfaces/` | Product truth, the design system, and the landing page's direction contract |
 | `serve.py` | Local server with caching turned off |
 
 The input format and rules are documented in the project vault: `Big Vault/RecoverAI/04 - Product/Product Requirements.md` (RA-004 section).

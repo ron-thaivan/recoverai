@@ -3,151 +3,184 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RecoverAI for detailers</title>
-<meta name="description" content="RecoverAI finds the detailing inquiries that went quiet and hands you a reply to send yourself.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<title>RecoverAI: find the detailing jobs that went quiet</title>
+<meta name="description" content="RecoverAI reads your inquiry list, flags every price you sent that never got an answer, says why, and drafts one follow-up you send yourself. Made for auto detailers.">
+<meta name="theme-color" content="#c8ef3a">
+<meta property="og:title" content="RecoverAI for auto detailers">
+<meta property="og:description" content="Find the detailing jobs that went quiet in your DMs, and follow up once.">
+<meta property="og:type" content="website">
+<link rel="preload" href="assets/fonts/sofia-sans-extra-condensed-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/sofia-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add("js");</script>
-<link rel="stylesheet" href="assets/base.css?v=4">
-<link rel="stylesheet" href="assets/site.css?v=4">
+<link rel="stylesheet" href="assets/base.css?v=5">
+<link rel="stylesheet" href="assets/site.css?v=5">
 </head>
-<body data-tone="night">
+<body>
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="site-header">
-  <a class="wordmark" href="#top" aria-label="RecoverAI home"><span class="lamp" aria-hidden="true"></span>RecoverAI</a>
-  <nav aria-label="Main">
-    <a href="#how">How it works</a>
-    <a href="#faq">Questions</a>
-    <a class="btn btn-primary btn-small" href="demo.html">Try the demo</a>
-  </nav>
+<header class="bar" id="bar">
+  <div class="bar-inner">
+    <a class="wordmark" href="#top" aria-label="RecoverAI, back to top"><span class="lamp" aria-hidden="true"></span>RecoverAI</a>
+    <nav class="bar-nav" aria-label="Main">
+      <a href="#directions">How it works</a>
+      <a href="#warnings">What it won’t do</a>
+      <a href="#price">Price</a>
+      <a href="#faq">Questions</a>
+    </nav>
+    <a class="btn btn-primary bar-cta" href="demo.html">Open the demo</a>
+  </div>
 </header>
 
 <main id="main">
-  <section class="opening" id="top">
-    <canvas class="beads" aria-hidden="true"></canvas>
-    <div class="opening-grid">
-      <div class="story">
-        <div class="hero" data-tone="night" data-step="0">
-          <h1>The price you sent on Monday is still waiting for an answer.</h1>
-          <p class="lede">RecoverAI finds the inquiries that went quiet and hands you a reply to send yourself. Made for independent auto detailers.</p>
-          <div class="hero-actions">
-            <a class="btn btn-light" href="demo.html">Try the demo</a>
-            <a class="btn btn-ghost" href="#then">See how it plays out</a>
-          </div>
-          <p class="fine">Early demo. It runs on sample data, right in your browser.</p>
-        </div>
 
-        <div class="step" id="then" data-tone="night" data-step="1">
-          <h2>Then nothing.</h2>
-          <p>They read it. Maybe they got busy, maybe they were comparing prices. You had four more cars that day.</p>
-        </div>
-        <div class="step" data-tone="dusk" data-step="2">
-          <h2>By Sunday it’s buried.</h2>
-          <p>Newer messages push it down. Your booking software never saw it, because it was a DM and not a quote.</p>
-        </div>
-        <div class="step" data-tone="light" data-step="3">
-          <h2>RecoverAI brings it back.</h2>
-          <p>It goes through your inquiries, finds the ones that went quiet, and shows exactly why each one was flagged. Then it writes a short reply you can change.</p>
-        </div>
-        <div class="step" data-tone="light" data-step="4">
-          <h2>You send it. You mark what happened.</h2>
-          <p>Nothing goes out without you. Mark it booked, lost or not worth chasing, and over time you’ll see which follow-ups actually pay off.</p>
+  <!-- 1. Front of the label -->
+  <section class="front" id="top" aria-labelledby="front-title">
+    <div class="wrap front-grid">
+      <h1 id="front-title" class="front-title">Find the detailing jobs that went quiet in your&nbsp;DMs.</h1>
+
+      <div class="front-copy">
+        <p class="front-lede">Load your inquiry list. RecoverAI flags every price you sent that never got an answer, tells you why, and drafts one follow-up you send yourself.</p>
+        <div class="front-actions">
+          <a class="btn btn-primary" href="demo.html">Run it on sample data <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="text-link" href="#directions">See how it works</a>
         </div>
       </div>
 
-      <div class="phone-col">
-        <div class="phone" data-state="0" aria-label="Example conversation, sample data" role="img">
-          <div class="phone-bar">
-            <span class="avatar" aria-hidden="true">M</span>
-            <span class="who"><strong>Maya</strong><span>Instagram</span></span>
-          </div>
-          <div class="thread">
-            <p class="day">Mon, Dec 1</p>
-            <p class="msg in">How much for a full interior? Kids wrecked the back seat.</p>
-            <p class="msg out">$240 for a full interior on the Tahoe. Takes about three hours.</p>
-            <p class="seen">Seen <span class="seen-when">just now</span></p>
-            <p class="day later later-1">Wednesday, no new messages</p>
-            <p class="day later later-2">Sunday, still nothing</p>
-          </div>
-
-          <div class="flag">
-            <p class="flag-head"><span class="dot" aria-hidden="true"></span>Went quiet after a price</p>
-            <p class="flag-why">You sent $240 by Instagram DM on Dec 1. No answer in 6 days.</p>
-            <p class="flag-draft">Hi Maya, just checking in on the full interior for your Tahoe ($240). If you’d still like it done, reply with a day that works and I’ll get you booked.</p>
-            <div class="flag-actions">
-              <span class="pill pill-solid">Copy reply</span>
-              <span class="pill">Not now</span>
-            </div>
-            <div class="flag-outcome">
-              <span class="pill">Contacted</span>
-              <span class="pill pill-on">Booked, $240</span>
-              <span class="pill">Lost</span>
-            </div>
-          </div>
+      <div class="facts" aria-labelledby="facts-title">
+        <div class="facts-head">
+          <h2 id="facts-title" class="facts-title">Flagged this week</h2>
+          <p class="facts-meta"><span class="num" id="facts-count">7</span> to follow up · sample shop, Dec&nbsp;7</p>
         </div>
-        <p class="sample-note">Sample conversation</p>
+        <div class="facts-cols" aria-hidden="true">
+          <span>Customer</span><span>Job</span><span class="r">Price</span><span class="r">Quiet</span>
+        </div>
+        <ul class="facts-list" id="facts-list">
+          <!-- filled by the rules engine from data/sample-shop.csv; this row is the no-script fallback -->
+          <li class="fact-static">
+            <span class="fact-who">Maya <small>Instagram</small></span>
+            <span class="fact-job">Full interior, Tahoe</span>
+            <span class="fact-price num r">$240</span>
+            <span class="fact-days num r">6 days</span>
+          </li>
+        </ul>
+        <p class="facts-foot">Sample data, not real customers. Run by the same rules as the demo. Select a row to see why it was flagged.</p>
       </div>
     </div>
   </section>
 
-  <section class="slip" data-tone="light" aria-labelledby="slip-title">
-    <div class="wrap">
+  <!-- 2. Where bookings slip -->
+  <section class="slip" aria-labelledby="slip-title">
+    <div class="wrap slip-grid">
       <div class="slip-intro">
-        <h2 id="slip-title" class="reveal">Where bookings slip</h2>
-        <p class="prose reveal">Booking software can remind a customer about a formal quote. Plenty of price questions never become one. They get answered in a text, a DM or a quick call, and then they only live in your phone.</p>
+        <h2 id="slip-title" class="sec-title" data-split>Where bookings slip</h2>
+        <p class="prose">Booking software can remind a customer about a formal quote. Plenty of price questions never become one. They get answered in a DM, a text or a quick call, and then they only live in your phone.</p>
       </div>
       <ul class="slip-list">
-        <li class="slip-row"><span class="slip-place">A DM at 9 p.m.</span><span class="slip-what">Answered from the couch, then forgotten.</span></li>
-        <li class="slip-row"><span class="slip-place">A voicemail on Saturday</span><span class="slip-what">Called back Monday. No answer, no second try.</span></li>
-        <li class="slip-row"><span class="slip-place">A text between jobs</span><span class="slip-what">Price sent, thread scrolled away.</span></li>
-        <li class="slip-row"><span class="slip-place">A website form</span><span class="slip-what">Sitting in an inbox you check once a week.</span></li>
+        <li><span class="slip-place">A DM at 9 p.m.</span><span class="slip-what">Answered from the couch, then forgotten.</span></li>
+        <li><span class="slip-place">A voicemail on Saturday</span><span class="slip-what">You called back Monday, got voicemail, and that was the end of it.</span></li>
+        <li><span class="slip-place">A text between jobs</span><span class="slip-what">Price sent, thread scrolled away.</span></li>
+        <li><span class="slip-place">A website form</span><span class="slip-what">Sitting in an inbox you check once a week.</span></li>
       </ul>
     </div>
   </section>
 
-  <section class="how" id="how" data-tone="foam" aria-labelledby="how-title">
+  <!-- 3. One price, one week (the pinned moment) -->
+  <section class="week" id="week" aria-labelledby="week-title">
+    <div class="wrap week-grid">
+      <div class="week-text">
+        <h2 id="week-title" class="sec-title" data-split>One price, one week</h2>
+        <ol class="week-steps">
+          <li class="wk-step" data-step="0"><h3>Monday, you send a price.</h3><p>$240 for a full interior on the Tahoe. She reads it.</p></li>
+          <li class="wk-step" data-step="1"><h3>Then nothing.</h3><p>Maybe she got busy, maybe she was comparing prices. You had four more cars that day.</p></li>
+          <li class="wk-step" data-step="2"><h3>By Sunday it’s buried.</h3><p>Newer messages push it down. Your booking software never saw it, because it was a DM and not a quote.</p></li>
+          <li class="wk-step" data-step="3"><h3>RecoverAI flags it.</h3><p>It finds the inquiries that went quiet, says exactly why each one was flagged, and drafts a short reply you can change.</p></li>
+          <li class="wk-step" data-step="4"><h3>You send it. You mark what happened.</h3><p>Nothing goes out without you. Mark it booked, lost or not worth chasing.</p></li>
+        </ol>
+      </div>
+
+      <div class="week-visual">
+        <div class="days" aria-hidden="true">
+          <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+          <i class="days-mark"></i>
+        </div>
+        <figure class="thread" aria-label="Sample conversation with a customer named Maya">
+          <div class="thread-head">
+            <span class="avatar" aria-hidden="true">M</span>
+            <span class="thread-who"><strong>Maya</strong> Instagram DM</span>
+          </div>
+          <div class="thread-body">
+            <p class="msg in">How much for a full interior? Kids wrecked the back seat.</p>
+            <p class="msg out">$240 for a full interior on the Tahoe. Takes about three hours.</p>
+            <p class="seen">Seen Monday, 7:41 p.m.</p>
+            <p class="gap gap-1">Wednesday, no new messages</p>
+            <p class="gap gap-2">Sunday, still no reply</p>
+          </div>
+          <div class="flag">
+            <p class="stamp">Went quiet</p>
+            <p class="flag-why">You sent a price 6 days ago. No answer since.</p>
+            <p class="flag-draft">Hi Maya, just checking in on the full interior for your Tahoe ($240). If you’d still like it done, reply with a day that works and I’ll get you booked.</p>
+            <div class="flag-outcome" aria-hidden="true">
+              <span>Followed up</span><span class="on">Booked $240</span><span>Lost</span>
+            </div>
+          </div>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Directions -->
+  <section class="directions" id="directions" aria-labelledby="dir-title">
     <div class="wrap">
-      <h2 id="how-title" class="reveal">How it works</h2>
-      <div class="how-track" aria-hidden="true"><span class="how-fill"></span></div>
-      <ol class="how-steps">
-        <li class="reveal">
+      <h2 id="dir-title" class="sec-title" data-split>Directions for use</h2>
+      <ol class="dir-list">
+        <li>
+          <span class="dir-n num" aria-hidden="true">1</span>
           <h3>Bring in your inquiries</h3>
-          <p>Start with a spreadsheet export or a simple list. The demo uses sample data, and anything you load stays in your browser.</p>
+          <p>Start with a spreadsheet export or a simple list: when they asked, what you replied, whether they booked. Anything you load stays in your browser.</p>
         </li>
-        <li class="reveal">
+        <li>
+          <span class="dir-n num" aria-hidden="true">2</span>
           <h3>See what went quiet, and why</h3>
-          <p>Each one shows when they asked, what you sent, how long it’s been, and anything worth checking first.</p>
+          <p>Each flag shows when they asked, what you sent, how long it’s been, and anything worth checking first, like a missing price or a mixed-up name.</p>
         </li>
-        <li class="reveal">
+        <li>
+          <span class="dir-n num" aria-hidden="true">3</span>
           <h3>Send the reply yourself</h3>
-          <p>Edit the draft, send it from your own phone or inbox, then mark what happened.</p>
+          <p>Edit the draft, send it from your own phone or inbox, then mark what happened. Over time you’ll see which follow-ups pay off.</p>
         </li>
       </ol>
-      <a class="btn btn-primary reveal" href="demo.html">Open the demo</a>
+      <a class="btn btn-primary" href="demo.html">Open the demo <span class="arrow" aria-hidden="true">→</span></a>
     </div>
   </section>
 
-  <section class="promises" data-tone="night" aria-labelledby="promises-title">
-    <div class="wrap promises-grid">
-      <h2 id="promises-title" class="reveal">What it won’t do</h2>
-      <dl>
-        <div class="reveal"><dt>Message your customers for you.</dt><dd>Every reply goes out from your phone, when you decide.</dd></div>
-        <div class="reveal"><dt>Make you switch to a new system.</dt><dd>It works next to whatever you use now, even if that’s just your texts.</dd></div>
-        <div class="reveal"><dt>Take credit for every booking.</dt><dd>A booking after a follow-up is shown as just that, not as proof the follow-up caused it.</dd></div>
-      </dl>
+  <!-- 5. Warnings -->
+  <section class="warnings" id="warnings" aria-labelledby="warn-title">
+    <div class="wrap">
+      <div class="warn-box">
+        <h2 id="warn-title" class="warn-title" data-split>What it won’t do</h2>
+        <dl class="warn-list">
+          <div><dt>Message your customers for you.</dt><dd>Every reply goes out from your phone, when you decide.</dd></div>
+          <div><dt>Make you switch systems.</dt><dd>It works next to whatever you use now, even if that’s just your texts.</dd></div>
+          <div><dt>Take credit for every booking.</dt><dd>A booking after a follow-up is shown as just that, not as proof the follow-up caused it.</dd></div>
+          <div><dt>Guess at money.</dt><dd>It only counts prices you actually sent, and says so when there wasn’t one.</dd></div>
+        </dl>
+      </div>
     </div>
   </section>
 
-  <section class="early" id="early" data-tone="light" aria-labelledby="early-title">
-    <div class="wrap early-grid">
-      <h2 id="early-title" class="reveal">Early access</h2>
-      <div class="early-body reveal">
+  <!-- 6. Price -->
+  <section class="price" id="price" aria-labelledby="price-title">
+    <div class="wrap price-grid">
+      <div class="price-tag">
+        <h2 id="price-title" class="sec-title" data-split>Early access</h2>
+        <p class="price-figure"><span class="num">$49</span><span class="per">a month, planned</span></p>
+        <svg class="barcode" id="barcode" viewBox="0 0 220 56" role="presentation" aria-hidden="true" focusable="false"></svg>
+      </div>
+      <div class="price-body">
         <p class="prose">RecoverAI is being tested with a small group of independent detailers. Early shops get a free audit of their recent inquiries.</p>
         <p class="prose">After the test, the plan is $49 a month. That number may change based on what the test shows.</p>
-        <div class="early-actions">
-          <a class="btn btn-primary" href="demo.html">Try the demo</a>
+        <div class="price-actions">
+          <a class="btn btn-primary" href="demo.html">Try the demo <span class="arrow" aria-hidden="true">→</span></a>
           <a class="btn btn-ghost" id="audit-link" href="#" hidden>Ask for a free audit</a>
         </div>
         <p class="fine" id="audit-pending">Audit requests open soon.</p>
@@ -155,43 +188,51 @@
     </div>
   </section>
 
-  <section class="faq" id="faq" data-tone="light" aria-labelledby="faq-title">
+  <!-- 7. Questions -->
+  <section class="faq" id="faq" aria-labelledby="faq-title">
     <div class="wrap faq-grid">
-      <h2 id="faq-title" class="reveal">Questions</h2>
+      <h2 id="faq-title" class="sec-title" data-split>Questions</h2>
       <div class="faq-list">
         <details>
           <summary>Does it send messages for me?</summary>
-          <p>No. It writes a draft. You edit it, copy it, and send it yourself from the app you already use.</p>
+          <div class="faq-a"><p>No. It writes a draft. You edit it, copy it, and send it yourself from the app you already use.</p></div>
         </details>
         <details>
           <summary>I already use booking software. Do I need this?</summary>
-          <p>Maybe not. If every price question becomes a quote in your software and it follows up for you, you’re covered. RecoverAI is for the ones that never made it that far.</p>
+          <div class="faq-a"><p>Maybe not. If every price question becomes a quote in your software and it follows up for you, you’re covered. RecoverAI is for the ones that never made it that far.</p></div>
         </details>
         <details>
           <summary>What would I need to share?</summary>
-          <p>For the demo, nothing. For an audit, a list of recent inquiries: when they came in, what you replied and whether they booked. You choose what to include.</p>
+          <div class="faq-a"><p>For the demo, nothing. For an audit, a list of recent inquiries: when they came in, what you replied and whether they booked. You choose what to include.</p></div>
         </details>
         <details>
           <summary>Where does my data go?</summary>
-          <p>In the demo, nowhere. Files you load are read in your browser and never uploaded.</p>
+          <div class="faq-a"><p>In the demo, nowhere. Files you load are read in your browser and never uploaded.</p></div>
         </details>
         <details>
           <summary>Is the money it shows real?</summary>
-          <p>It only shows prices you actually sent. If no price was given, it says the value is unknown instead of guessing.</p>
+          <div class="faq-a"><p>It only shows prices you actually sent. If no price was given, it says the value is unknown instead of guessing.</p></div>
         </details>
       </div>
     </div>
   </section>
 </main>
 
-<footer class="site-footer" data-tone="night">
-  <div class="wrap footer-grid">
-    <a class="wordmark" href="#top"><span class="lamp" aria-hidden="true"></span>RecoverAI</a>
-    <p>Made for independent detailers. Examples on this page use sample data, not real customers.</p>
-    <a href="demo.html">Try the demo</a>
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <p class="foot-mark">RecoverAI</p>
+    <div class="foot-text">
+      <p>Made for independent auto detailers. Names and prices on this page are sample data, not real customers.</p>
+      <p class="foot-lot num">Rules version <span id="rules-version">2026-12-07.1</span></p>
+    </div>
+    <a class="btn btn-light" href="demo.html">Open the demo <span class="arrow" aria-hidden="true">→</span></a>
   </div>
 </footer>
 
-<script src="assets/site.js?v=4"></script>
+<script src="src/engine.js?v=5"></script>
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/ScrollTrigger.min.js"></script>
+<script src="assets/vendor/SplitText.min.js"></script>
+<script src="assets/site.js?v=5"></script>
 </body>
 </html>

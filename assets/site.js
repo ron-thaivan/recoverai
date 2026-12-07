@@ -1,133 +1,272 @@
-/* Landing page behavior: tone shifts, the scroll story, reveals and the water-bead backdrop. */
+/* Landing page behavior.
+   - The "Flagged this week" table is produced live by the rules engine from the sample shop.
+   - Motion (GSAP + ScrollTrigger + SplitText): one hero entrance, heading line reveals,
+     and one pinned moment ("One price, one week"). Everything rests under reduced motion. */
 (function () {
   "use strict";
 
   // Where "Ask for a free audit" should go (a form or mailto: link). Empty keeps the button hidden.
   var CONTACT_URL = "";
+  var SAMPLE_AS_OF = "2026-12-07";
+  var FACT_ROWS = 4;
 
+  var E = window.RecoverEngine;
+  var root = document.documentElement;
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var body = document.body;
-  var header = document.querySelector(".site-header");
+  var hasGsap = !!(window.gsap && window.ScrollTrigger && window.SplitText);
+  var motionOn = hasGsap && !reduceMotion;
+  if (!motionOn) root.classList.add("motion-off");
 
-  /* ---------- audit link ---------- */
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  /* ---------- audit link, rules version ---------- */
   if (CONTACT_URL) {
-    var a = document.getElementById("audit-link");
+    var a = $("audit-link");
     a.href = CONTACT_URL; a.hidden = false;
-    document.getElementById("audit-pending").hidden = true;
+    $("audit-pending").hidden = true;
   }
+  if (E && $("rules-version")) $("rules-version").textContent = E.RULES_VERSION;
 
-  /* ---------- section tones (the page color shifts as you scroll) ---------- */
-  var toneObserver = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) { if (e.isIntersecting) body.dataset.tone = e.target.dataset.tone; });
-  }, { rootMargin: "-50% 0px -50% 0px" });
-  document.querySelectorAll("main [data-tone], footer[data-tone]").forEach(function (el) { toneObserver.observe(el); });
-
-  /* ---------- the scroll story: the conversation ages, then gets flagged ---------- */
-  var phone = document.querySelector(".phone");
-  var seenWhen = phone.querySelector(".seen-when");
-  var seenText = ["just now", "2 days ago", "6 days ago", "6 days ago", "6 days ago"];
-  function setState(n) {
-    for (var i = 1; i <= 4; i++) phone.classList.toggle("s" + i, n >= i);
-    phone.dataset.state = n;
-    seenWhen.textContent = seenText[n];
-  }
-  var stepObserver = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) { if (e.isIntersecting) setState(+e.target.dataset.step); });
-  }, { rootMargin: "-45% 0px -45% 0px" });
-  document.querySelectorAll("[data-step]").forEach(function (el) { stepObserver.observe(el); });
-
-  /* ---------- reveals ---------- */
-  var revealEls = document.querySelectorAll(".reveal, .slip-row");
-  var groups = new Map();
-  revealEls.forEach(function (el) {
-    var list = groups.get(el.parentElement) || [];
-    list.push(el); groups.set(el.parentElement, list);
-    el.style.setProperty("--i", list.length - 1);
-  });
-  var revealObserver = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (!e.isIntersecting) return;
-      var el = e.target, i = +getComputedStyle(el).getPropertyValue("--i") || 0;
-      if (el.classList.contains("slip-row")) setTimeout(function () { el.classList.add("is-in"); }, i * 140);
-      else el.classList.add("is-in");
-      revealObserver.unobserve(el);
-    });
-  }, { threshold: 0.2, rootMargin: "0px 0px -8% 0px" });
-  revealEls.forEach(function (el) { revealObserver.observe(el); });
-
-  /* ---------- scroll-linked: header and "how it works" progress line ---------- */
-  var howSection = document.querySelector(".how");
-  var howTrack = document.querySelector(".how-track");
-  var canvas = document.querySelector(".beads");
+  /* ---------- bar: lime over the lime band, label-white after it ---------- */
+  var bar = $("bar");
+  var front = document.querySelector(".front");
   var ticking = false;
-  function onScroll() {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(function () {
-      ticking = false;
-      header.classList.toggle("scrolled", window.scrollY > 24);
-      var r = howSection.getBoundingClientRect(), vh = window.innerHeight;
-      var p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height * 0.75)));
-      howTrack.style.setProperty("--progress", reduceMotion ? 1 : p.toFixed(3));
-      if (!reduceMotion && window.scrollY < vh * 1.2) canvas.style.transform = "translateY(" + (window.scrollY * 0.3).toFixed(1) + "px)";
-    });
+  function updateBar() {
+    ticking = false;
+    var limit = front ? front.offsetTop + front.offsetHeight - bar.offsetHeight : 40;
+    bar.classList.toggle("is-scrolled", window.scrollY > limit);
   }
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
+  window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(updateBar); } }, { passive: true });
+  updateBar();
 
-  /* ---------- water beading on a coated panel ---------- */
-  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6d2b79f5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-
-  function drawBeads() {
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var w = canvas.clientWidth, h = canvas.clientHeight;
-    if (!w || !h) return;
-    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-    var ctx = canvas.getContext("2d");
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-
-    // a soft reflection streak across the paint
-    var sheen = ctx.createLinearGradient(w * 0.2, 0, w * 0.9, h);
-    sheen.addColorStop(0, "rgba(255,255,255,0)");
-    sheen.addColorStop(0.45, "rgba(150,190,215,0.10)");
-    sheen.addColorStop(0.55, "rgba(255,255,255,0.05)");
-    sheen.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = sheen; ctx.fillRect(0, 0, w, h);
-
-    var rand = rng(20261207);
-    var count = Math.round((w * h) / 2600);
-    for (var n = 0; n < count; n++) {
-      var x = rand() * w, y = rand() * h;
-      // denser toward the right, lighter behind the headline
-      var keep = 0.25 + 0.75 * (x / w);
-      if (rand() > keep) continue;
-      var r = 1.2 + Math.pow(rand(), 3) * 10;
-      var squash = 0.82 + rand() * 0.18;
-
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(1, squash);
-
-      ctx.beginPath(); ctx.arc(r * 0.22, r * 0.3, r, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(3,10,18,0.35)"; ctx.fill();
-
-      var g = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r);
-      g.addColorStop(0, "rgba(220,236,245,0.22)");
-      g.addColorStop(0.7, "rgba(120,160,190,0.07)");
-      g.addColorStop(1, "rgba(200,225,240,0.20)");
-      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.fillStyle = g; ctx.fill();
-
-      if (r > 2.2) {
-        ctx.beginPath(); ctx.ellipse(-r * 0.35, -r * 0.4, r * 0.28, r * 0.17, -0.6, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(255,255,255," + (0.45 + rand() * 0.35).toFixed(2) + ")"; ctx.fill();
+  /* ---------- barcode (label furniture, decorative) ---------- */
+  (function drawBarcode() {
+    var svg = $("barcode");
+    if (!svg) return;
+    var seed = 0, s = "RECOVERAI-DETAIL-049";
+    for (var i = 0; i < s.length; i++) seed = (seed * 31 + s.charCodeAt(i)) >>> 0;
+    function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+    var x = 0, ns = "http://www.w3.org/2000/svg", bar = true;
+    while (x < 220) {
+      var w = 1 + Math.floor(rnd() * 4);
+      if (bar) {
+        var r = document.createElementNS(ns, "rect");
+        r.setAttribute("x", x); r.setAttribute("y", 0); r.setAttribute("width", w); r.setAttribute("height", 56);
+        r.setAttribute("fill", "#111411");
+        svg.appendChild(r);
       }
-      ctx.restore();
+      x += w; bar = !bar;
+    }
+  })();
+
+  /* ---------- flagged this week: the engine on the sample shop ---------- */
+  function firstName(name) { return String(name || "").replace(/\s*\(sample\)\s*$/i, "").split(" ")[0] || "Customer"; }
+
+  function priceCell(opp) {
+    var span = el("span", "fact-price num r");
+    if (opp.value && opp.value.currency) {
+      span.textContent = E.fmtMoney(opp.value.amount, opp.value.currency);
+    } else {
+      span.classList.add("unknown");
+      span.textContent = "—";
+      span.setAttribute("aria-label", opp.value ? "price without currency" : "no price given");
+    }
+    return span;
+  }
+
+  function copyText(text, btn) {
+    function done() {
+      btn.classList.add("copied");
+      clearTimeout(btn._t);
+      btn._t = setTimeout(function () { btn.classList.remove("copied"); }, 1600);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, function () {});
+    } else {
+      var ta = el("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      ta.remove();
     }
   }
-  var resizeTimer;
-  window.addEventListener("resize", function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(drawBeads, 150); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawBeads); else drawBeads();
-  drawBeads();
+
+  function renderFacts(opps) {
+    var list = $("facts-list");
+    list.textContent = "";
+    var rows = [];
+    opps.slice(0, FACT_ROWS).forEach(function (opp, i) {
+      var li = el("li");
+      var id = "fact-more-" + i;
+      var btn = el("button", "fact-row");
+      btn.type = "button";
+      btn.dataset.status = opp.status;
+      btn.setAttribute("aria-expanded", "false");
+      btn.setAttribute("aria-controls", id);
+
+      var who = el("span", "fact-who", firstName(opp.customer) + " ");
+      who.appendChild(el("small", null, E.CHANNEL_LABELS[opp.channel] || "Other"));
+      var job = el("span", "fact-job", [opp.service, opp.vehicle].filter(Boolean).join(", "));
+      var days = el("span", "fact-days num r", opp.daysSinceLast + (opp.daysSinceLast === 1 ? " day" : " days"));
+      btn.appendChild(who); btn.appendChild(job); btn.appendChild(priceCell(opp)); btn.appendChild(days);
+
+      var more = el("div", "fact-more"); more.id = id; more.setAttribute("role", "region");
+      more.setAttribute("aria-label", "Why " + firstName(opp.customer) + " was flagged");
+      var clip = el("div"); var inner = el("div", "fact-more-inner");
+      inner.appendChild(el("p", "fact-reason", opp.reason));
+      inner.appendChild(el("p", "fact-draft", opp.draft));
+      var tools = el("div", "fact-tools");
+      var copy = el("button", "btn btn-ghost copy-btn"); copy.type = "button";
+      var swap = el("span", "swap"); swap.appendChild(el("span", "idle", "Copy reply")); swap.appendChild(el("span", "done", "Copied"));
+      copy.appendChild(swap);
+      copy.addEventListener("click", function () { copyText(opp.draft, copy); });
+      tools.appendChild(copy);
+      tools.appendChild(el("p", "fact-note", "You send it yourself. Nothing goes out from here."));
+      inner.appendChild(tools);
+      clip.appendChild(inner); more.appendChild(clip);
+      if (!("inert" in HTMLElement.prototype)) more.hidden = false; else more.inert = true;
+
+      btn.addEventListener("click", function () { toggleRow(rows, i); });
+      li.appendChild(btn); li.appendChild(more);
+      list.appendChild(li);
+      rows.push({ btn: btn, more: more });
+    });
+
+    var rest = opps.length - FACT_ROWS;
+    if (rest > 0) {
+      var li2 = el("li", "fact-more-link");
+      var a2 = el("a", "text-link", rest + " more in the demo →"); a2.href = "demo.html";
+      li2.appendChild(a2);
+      list.appendChild(li2);
+    }
+    $("facts-count").textContent = String(opps.length);
+    return rows;
+  }
+
+  function toggleRow(rows, idx, forceOpen) {
+    rows.forEach(function (r, i) {
+      var open = i === idx ? (forceOpen === true ? true : r.btn.getAttribute("aria-expanded") !== "true") : false;
+      r.btn.setAttribute("aria-expanded", open ? "true" : "false");
+      r.more.classList.toggle("open", open);
+      if ("inert" in r.more) r.more.inert = !open;
+    });
+  }
+
+  var factRows = null;
+  var factsReady = (function loadFacts() {
+    if (!E || !window.fetch) return Promise.resolve(null);
+    return fetch("data/sample-shop.csv")
+      .then(function (r) { if (!r.ok) throw new Error("load"); return r.text(); })
+      .then(function (text) {
+        var opts = { asOf: SAMPLE_AS_OF, waitingDays: E.DEFAULTS.waitingDays, quietDays: E.DEFAULTS.quietDays, maxAgeDays: E.DEFAULTS.maxAgeDays, maxRows: E.DEFAULTS.maxRows };
+        var res = E.run(text, opts);
+        var flagged = res.opportunities.filter(function (o) { return o.status === "quiet" || o.status === "waiting"; });
+        flagged.sort(function (a, b) {
+          var av = a.value && a.value.currency ? a.value.amount : -1;
+          var bv = b.value && b.value.currency ? b.value.amount : -1;
+          return (bv - av) || (a.daysSinceLast - b.daysSinceLast);
+        });
+        factRows = renderFacts(flagged);
+        return factRows;
+      })
+      .catch(function () { return null; }); // keeps the static fallback row
+  })();
+
+  /* ---------- motion ---------- */
+  if (!motionOn) return;
+
+  var gsap = window.gsap;
+  gsap.registerPlugin(window.ScrollTrigger, window.SplitText);
+  var EASE = "expo.out";
+
+  function splitLines(node) {
+    return window.SplitText.create(node, { type: "lines", mask: "lines", linesClass: "split-line", autoSplit: true });
+  }
+
+  function start() {
+    /* hero entrance, once */
+    var h1 = document.querySelector(".front-title");
+    var copy = document.querySelector(".front-copy");
+    var facts = document.querySelector(".facts");
+    gsap.set([h1, copy, facts], { visibility: "visible" });
+    var heroSplit = splitLines(h1);
+    var tl = gsap.timeline({ defaults: { ease: EASE } });
+    tl.from(heroSplit.lines, { yPercent: 108, duration: 1.05, stagger: 0.09 })
+      .from(copy, { y: 18, autoAlpha: 0, duration: 0.8 }, 0.35)
+      .fromTo(facts, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 0.9, ease: "power4.out", clearProps: "clipPath" }, 0.45);
+    factsReady.then(function (rows) {
+      var items = facts.querySelectorAll(".facts-list > li");
+      tl.from(items, { y: 10, autoAlpha: 0, duration: 0.5, stagger: 0.06, ease: "power3.out" }, 0.8);
+      if (rows && rows.length) {
+        tl.call(function () {
+          var touched = rows.some(function (r) { return r.btn.getAttribute("aria-expanded") === "true"; });
+          if (!touched && window.scrollY < 40) toggleRow(rows, 0, true);
+        }, null, "+=0.5");
+      }
+    });
+
+    /* section headings: lines rise out of a mask when they reach the reader */
+    document.querySelectorAll("main [data-split]").forEach(function (node) {
+      var s = splitLines(node);
+      gsap.from(s.lines, { yPercent: 108, duration: 0.95, ease: EASE, stagger: 0.08, scrollTrigger: { trigger: node, start: "top 86%", once: true } });
+    });
+
+    /* the big direction numbers print in with their row */
+    gsap.utils.toArray(".dir-list li").forEach(function (li, i) {
+      gsap.from(li.querySelector(".dir-n"), { yPercent: 60, autoAlpha: 0, duration: 0.9, ease: EASE, delay: i * 0.08, scrollTrigger: { trigger: ".dir-list", start: "top 82%", once: true } });
+    });
+
+    /* the pinned week, desktop only */
+    var mm = gsap.matchMedia();
+    mm.add("(min-width: 901px) and (min-height: 640px)", function () {
+      var week = document.querySelector(".week");
+      week.classList.add("is-pinned");
+      var q = gsap.utils.selector(week);
+      var steps = q(".wk-step");
+      var mark = q(".days-mark")[0];
+
+      gsap.set(steps, { autoAlpha: 0, y: 28 });
+      gsap.set(steps[0], { autoAlpha: 1, y: 0 });
+      gsap.set(q(".msg.out, .seen, .gap-1, .gap-2"), { autoAlpha: 0, y: 10 });
+      gsap.set(q(".flag"), { autoAlpha: 0, y: 24 });
+      gsap.set(q(".stamp"), { autoAlpha: 0, scale: 1.6, rotation: -11 });
+      gsap.set(q(".flag-draft, .flag-outcome"), { autoAlpha: 0, y: 10 });
+      gsap.set(mark, { xPercent: 0 });
+
+      var t = gsap.timeline({
+        defaults: { ease: "power2.out", duration: 0.35 },
+        scrollTrigger: { trigger: week, start: "top top", end: "+=360%", pin: true, scrub: 0.7, anticipatePin: 1, invalidateOnRefresh: true }
+      });
+      function swapStep(i, at) {
+        t.to(steps[i - 1], { autoAlpha: 0, y: -28, duration: 0.3, ease: "power2.in" }, at)
+         .to(steps[i], { autoAlpha: 1, y: 0, duration: 0.35 }, at + 0.22);
+      }
+      t.to(q(".msg.out"), { autoAlpha: 1, y: 0 }, 0.15)
+       .to(q(".seen"), { autoAlpha: 1, y: 0, duration: 0.2 }, 0.55);
+      swapStep(1, 1);
+      t.to(mark, { xPercent: 200, duration: 0.6, ease: "power2.inOut" }, 1)
+       .to(q(".gap-1"), { autoAlpha: 1, y: 0 }, 1.35);
+      swapStep(2, 2);
+      t.to(mark, { xPercent: 600, duration: 0.7, ease: "power2.inOut" }, 2)
+       .to(q(".gap-2"), { autoAlpha: 1, y: 0 }, 2.4);
+      swapStep(3, 3);
+      t.to(q(".flag"), { autoAlpha: 1, y: 0, duration: 0.4 }, 3.05)
+       .to(q(".stamp"), { autoAlpha: 1, scale: 1, rotation: -3, duration: 0.28, ease: "power4.out" }, 3.3)
+       .to(q(".flag-draft"), { autoAlpha: 1, y: 0 }, 3.55);
+      swapStep(4, 4);
+      t.to(q(".flag-outcome"), { autoAlpha: 1, y: 0 }, 4.25)
+       .to({}, { duration: 0.6 }, 4.6);
+
+      return function () { week.classList.remove("is-pinned"); };
+    });
+
+    window.ScrollTrigger.refresh();
+  }
+
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
 })();
