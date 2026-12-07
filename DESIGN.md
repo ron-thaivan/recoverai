@@ -36,7 +36,7 @@ Square corners (2px on buttons). 3px ink rules frame panels and separate section
 GSAP 3.15 (standard no-charge license), ScrollTrigger and SplitText, vendored in `assets/vendor/`.
 - Hero entrance once: headline lines rise from masks, copy follows, the facts panel wipes down, rows print in.
 - Section headings: lines rise from masks when they reach the reader (once).
-- One pinned moment, "One price, one week" (desktop): a day marker scrubs Monday to Sunday, the thread ages, the orange stamp lands, the draft and outcome appear.
+- One pinned moment, "One price, one week" (desktop): a day marker scrubs Monday to Sunday, the thread ages, the terracotta stamp lands, the draft and outcome appear.
 - UI: ease-out `cubic-bezier(0.23, 1, 0.32, 1)`, 160–300ms; buttons lift 2px on hover and press to .97.
 - Reduced motion: nothing moves, everything is visible.
 
