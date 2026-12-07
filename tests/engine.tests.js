@@ -140,6 +140,52 @@
     test("same input gives the same output", function () {
       eq(JSON.stringify(E.run(sample, OPTS).opportunities), JSON.stringify(opps));
     });
+
+    /* My list (quick add) */
+    var ML = window.RecoverMyList;
+    function entry(over) {
+      return Object.assign({ id: "a1", name: "Sam", channel: "instagram", job: "Interior, Civic", askedOn: "2026-12-01", price: null, priceOn: null, lastFrom: "them", lastOn: "2026-12-01" }, over || {});
+    }
+    function statusOf(e) { var r = E.run(ML.toCSV([e]), OPTS); eq(r.report.invalid.length, 0, "no invalid rows"); return r.opportunities[0]; }
+
+    test("my list: a price with no answer goes quiet", function () {
+      var o = statusOf(entry({ price: 240, priceOn: "2026-12-02", lastFrom: "me", lastOn: "2026-12-02" }));
+      eq(o.status, "quiet"); eq(o.value.amount, 240); eq(o.value.currency, "USD");
+      eq(o.events.map(function (e) { return e.event; }), ["inquiry", "price_sent"]);
+    });
+    test("my list: a reply after the price waits on the owner", function () {
+      var o = statusOf(entry({ price: 240, priceOn: "2026-12-02", lastFrom: "them", lastOn: "2026-12-04" }));
+      eq(o.status, "waiting");
+      eq(o.events.map(function (e) { return e.event; }), ["inquiry", "price_sent", "customer_reply"]);
+    });
+    test("my list: an unanswered inquiry waits on the owner", function () {
+      var o = statusOf(entry());
+      eq(o.status, "waiting"); eq(o.events.length, 1);
+    });
+    test("my list: same-day events keep their order", function () {
+      var o = statusOf(entry({ askedOn: "2026-12-01", price: 90, priceOn: "2026-12-01", lastFrom: "them", lastOn: "2026-12-01" }));
+      eq(o.events.map(function (e) { return e.event; }), ["inquiry", "price_sent", "customer_reply"]);
+    });
+    test("my list: the job splits into service and vehicle at the first comma", function () {
+      var o = statusOf(entry({ job: "Full interior, Civic" }));
+      eq(o.service, "Full interior"); eq(o.vehicle, "Civic");
+    });
+    test("my list: names with commas and quotes survive the round trip", function () {
+      var o = statusOf(entry({ name: 'Jo "JJ", Smith' }));
+      eq(o.customer, 'Jo "JJ", Smith');
+    });
+    test("my list: check() catches missing and out-of-order dates", function () {
+      eq(ML.check(entry(), "2026-12-07"), []);
+      ok(ML.check(entry({ name: " " }), "2026-12-07").length === 1, "name");
+      ok(ML.check(entry({ askedOn: "2026-12-09", lastOn: "2026-12-09" }), "2026-12-07").length >= 1, "future");
+      ok(ML.check(entry({ price: 50, priceOn: "2026-11-30" }), "2026-12-07").length >= 1, "price before inquiry");
+      ok(ML.check(entry({ lastOn: "2026-11-30" }), "2026-12-07").length === 1, "last before inquiry");
+    });
+    test("my list: the downloaded copy neutralises spreadsheet formulas", function () {
+      var csv = ML.toCSV([entry({ name: "=HYPERLINK(1)" })], true);
+      ok(csv.indexOf("\"'=HYPERLINK(1)\"") !== -1, "formula prefixed");
+      ok(ML.toCSV([entry({ name: "=X" })]).indexOf("\"=X\"") !== -1, "engine copy unchanged");
+    });
   }
 
   function render() {

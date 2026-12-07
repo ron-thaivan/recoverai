@@ -7,19 +7,20 @@
 <meta name="description" content="Try RecoverAI on a sample detailing shop's inquiries. Nothing is sent and nothing leaves your browser.">
 <meta name="theme-color" content="#f6f0ea">
 <link rel="preload" href="assets/fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/base.css?v=8">
-<link rel="stylesheet" href="assets/app.css?v=8">
+<link rel="stylesheet" href="assets/base.css?v=10">
+<link rel="stylesheet" href="assets/app.css?v=10">
 </head>
 <body>
 <header class="app-bar">
   <a class="wordmark" href="index.html"><span class="lamp" aria-hidden="true"></span>RecoverAI</a>
   <p class="app-dataset" id="dataset-label">Sample shop. These are not real customers.</p>
   <div class="app-bar-actions">
+    <button class="btn btn-primary" id="use-mine" type="button">Start my own list</button>
+    <button class="btn btn-ghost" id="reset-sample" type="button" hidden>Back to the sample</button>
     <label class="btn btn-ghost btn-file">
-      Load your own file
+      Load a file
       <input type="file" id="file-input" accept=".csv,text/csv" class="visually-hidden">
     </label>
-    <button class="btn btn-light" id="reset-sample" type="button" hidden>Back to the sample</button>
   </div>
 </header>
 
@@ -60,10 +61,13 @@
         <button role="tab" class="tab" data-view="done" aria-selected="false">Done <span class="tab-count" id="c-done"></span></button>
         <button role="tab" class="tab" data-view="other" aria-selected="false">Not flagged <span class="tab-count" id="c-other"></span></button>
       </div>
+      <div class="list-tools">
+      <button class="btn btn-primary btn-add" id="add-inquiry" type="button" hidden>Add an inquiry</button>
       <label class="sort">Sort <select id="sort">
         <option value="age">Longest waiting</option>
         <option value="value">Highest price</option>
       </select></label>
+      </div>
     </div>
     <ul class="rows" id="rows"></ul>
     <div class="empty" id="empty" hidden></div>
@@ -80,7 +84,8 @@
 <div class="fatal" id="fatal" hidden role="alert"></div>
 <p class="visually-hidden" aria-live="polite" id="live"></p>
 
-<script src="src/engine.js?v=4"></script>
-<script src="src/app.js?v=4"></script>
+<script src="src/engine.js?v=10"></script>
+<script src="src/mylist.js?v=10"></script>
+<script src="src/app.js?v=13"></script>
 </body>
 </html>

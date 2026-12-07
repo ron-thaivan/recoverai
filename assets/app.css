@@ -130,6 +130,31 @@ body { background: var(--stock); }
 .outcome-extra input { width: 7em; }
 .detail .btn-quiet { margin-top: 12px; }
 
+/* ---------- my list: quick add ---------- */
+.list-tools { display: inline-flex; align-items: center; gap: 16px; padding-bottom: 8px; }
+.list-tools .sort { padding-bottom: 0; }
+.btn-add { min-height: 36px; border-width: 1px; font-size: .74rem; letter-spacing: .06em; padding: 0 1em; }
+@media (hover: hover) { .btn-add:hover { transform: none; box-shadow: none; background: var(--espresso); } }
+.qa-title { font-family: var(--font-display); font-weight: 300; font-size: var(--step-2); line-height: 1.05; letter-spacing: -0.04em; margin: 12px 0 6px; }
+.qa-lede { margin: 0 0 22px; color: var(--ink-soft); font-size: var(--step--1); }
+.qa-field { display: grid; gap: 7px; margin-bottom: 16px; min-width: 0; }
+.qa-field label { font-size: .72rem; font-weight: 500; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-soft); }
+.qa-field .opt { text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: .4em; }
+.qa-field input, .qa-field select { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--field); border-radius: 2px; background: var(--paper); color: var(--ink-dark); font: inherit; caret-color: var(--signal); transition: border-color .2s var(--ease), box-shadow .2s var(--ease), opacity .2s var(--ease); }
+.qa-field input:focus, .qa-field select:focus { outline: none; border-color: var(--ink-dark); box-shadow: 0 0 0 3px var(--signal-wash); }
+.qa-field.is-off { opacity: .45; }
+.qa-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 0 14px; }
+.qa-who { border: 0; margin: 4px 0 0; padding: 0; min-width: 0; }
+.qa-who legend { padding: 0; margin-bottom: 8px; font-size: .72rem; font-weight: 500; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-soft); }
+.qa-who .outcome { margin-bottom: 14px; }
+.outcome.outcome-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.outcome.outcome-2 .seg { border-top: 0; }
+.outcome.outcome-2 .seg:nth-child(2) { border-left: 1px solid var(--field); }
+.qa-errors ul { margin: 0 0 14px; padding: 10px 14px 10px 30px; background: var(--signal-wash); color: var(--signal-ink); font-size: 14px; }
+.qa-errors li + li { margin-top: 3px; }
+.entry-tools { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.entry-tools .btn-quiet { margin-top: 0 !important; }
+
 .fatal { max-width: 640px; margin: 64px auto; padding: 0 var(--gutter); }
 .fatal h2 { font-size: var(--step-2); }
 .fatal p { font-size: var(--step-1); font-weight: 300; }

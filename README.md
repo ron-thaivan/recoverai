@@ -2,7 +2,7 @@
 
 A landing page and a working demo for RecoverAI. The demo finds detailing inquiries that went quiet, shows why each was flagged, and drafts a reply the owner sends themselves.
 
-Everything here is static HTML, CSS and plain JavaScript. There's no build step, backend, account or paid service. Files loaded into the demo are read in the browser and never uploaded.
+Everything here is static HTML, CSS and plain JavaScript. There's no build step, backend, account or paid service. Inquiries typed into the demo and files loaded into it stay in the browser and are never uploaded.
 
 ## Run it locally
 
@@ -25,6 +25,7 @@ Opening the HTML files straight from disk won't load the sample data, because br
 | `index.html`, `assets/site.css`, `assets/site.js` | Landing page, set like a detailing-product label. The hero table runs the real engine on the sample shop; GSAP drives the entrance, heading reveals and the pinned "One price, one week" scene |
 | `demo.html`, `assets/app.css`, `src/app.js` | Demo UI: summary, list, evidence, draft, outcomes. Review state is saved in this browser only. |
 | `src/engine.js` | Pure rules engine: CSV parsing, validation, duplicates, opportunity rules, drafts, totals |
+| `src/mylist.js` | "My list": inquiries typed into the demo (saved in `localStorage` under `recoverai-mylist-v1`) turned into the same event rows the engine reads. Also builds the downloadable CSV copy. |
 | `data/sample-shop.csv` | Synthetic shop data, including deliberate bad rows and edge cases |
 | `data/template.csv` | Column template for loading your own file |
 | `tests/` | Browser-run engine tests |

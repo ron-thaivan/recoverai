@@ -2,6 +2,9 @@
 (function () {
   "use strict";
   var E = window.RecoverEngine;
+  var ML = window.RecoverMyList;
+  var MYLIST_KEY = "recoverai-mylist-v1";
+  var MYLIST_REVIEWS_KEY = "recoverai-mylist-reviews-v1";
   var SAMPLE_URL = "data/sample-shop.csv";
   var SAMPLE_AS_OF = "2026-12-07";
   var MAX_FILE_BYTES = 2 * 1024 * 1024;
@@ -9,7 +12,8 @@
   var state = {
     csv: "", source: "sample", fileName: "",
     opts: { asOf: SAMPLE_AS_OF, waitingDays: E.DEFAULTS.waitingDays, quietDays: E.DEFAULTS.quietDays },
-    result: null, reviews: {}, view: "followup", sort: "age", selected: null
+    result: null, reviews: {}, view: "followup", sort: "age", selected: null,
+    entries: [], adding: false, editing: null
   };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -18,11 +22,25 @@
 
   /* ---------- review state, saved per dataset in this browser ---------- */
   function hash(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
-  function storeKey() { return "recoverai-demo-v1:" + hash(state.csv); }
+  function storeKey() { return state.source === "mine" ? MYLIST_REVIEWS_KEY : "recoverai-demo-v1:" + hash(state.csv); }
   function loadReviews() { try { state.reviews = JSON.parse(localStorage.getItem(storeKey()) || "{}") || {}; } catch (e) { state.reviews = {}; } }
   function saveReviews() { try { localStorage.setItem(storeKey(), JSON.stringify(state.reviews)); } catch (e) { /* private mode: keep in memory */ } }
   function review(id) { return state.reviews[id] || { state: "open" }; }
   function setReview(id, patch) { state.reviews[id] = Object.assign({}, review(id), patch); saveReviews(); }
+
+  /* ---------- my list, saved in this browser ---------- */
+  function loadEntries() { try { var v = JSON.parse(localStorage.getItem(MYLIST_KEY) || "[]"); state.entries = Array.isArray(v) ? v : []; } catch (e) { state.entries = []; } }
+  function saveEntries() { try { localStorage.setItem(MYLIST_KEY, JSON.stringify(state.entries)); return true; } catch (e) { return false; } }
+  function entryFor(oppId) { return state.entries.filter(function (x) { return "q-" + x.id === oppId; })[0]; }
+
+  function loadMine() {
+    state.source = "mine"; state.fileName = "";
+    state.csv = ML.toCSV(state.entries);
+    state.opts.asOf = ML.localToday(); $("as-of").value = state.opts.asOf;
+    loadReviews();
+    if (!state.entries.length) { state.adding = true; state.editing = null; state.view = "followup"; }
+    analyze();
+  }
 
   /* ---------- setup ---------- */
   function fillSelect(sel, values, unit, current) {
@@ -40,6 +58,8 @@
     t.addEventListener("click", function () { state.view = t.dataset.view; renderTabs(); renderList(); });
   });
   $("reset-sample").addEventListener("click", loadSample);
+  $("use-mine").addEventListener("click", function () { state.selected = null; loadMine(); if (state.adding) openSheet(); });
+  $("add-inquiry").addEventListener("click", function () { startAdd(null); });
   $("file-input").addEventListener("change", function (e) {
     var f = e.target.files && e.target.files[0];
     e.target.value = "";
@@ -47,7 +67,7 @@
     if (f.size > MAX_FILE_BYTES) { showFatal("That file is " + Math.round(f.size / 1024) + " KB. The demo takes files up to 2 MB."); return; }
     var reader = new FileReader();
     reader.onload = function () {
-      state.csv = String(reader.result); state.source = "file"; state.fileName = f.name;
+      state.csv = String(reader.result); state.source = "file"; state.fileName = f.name; state.adding = false;
       state.opts.asOf = new Date().toISOString().slice(0, 10); $("as-of").value = state.opts.asOf;
       state.selected = null; loadReviews(); analyze();
     };
@@ -58,7 +78,7 @@
   function loadSample() {
     fetch(SAMPLE_URL).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
       .then(function (text) {
-        state.csv = text; state.source = "sample"; state.fileName = "";
+        state.csv = text; state.source = "sample"; state.fileName = ""; state.adding = false;
         state.opts.asOf = SAMPLE_AS_OF; $("as-of").value = SAMPLE_AS_OF;
         state.selected = null; loadReviews(); analyze();
       })
@@ -72,8 +92,12 @@
     if (state.result.report.fatal) { showFatal(state.result.report.fatal); return; }
     $("fatal").hidden = true; $("app").hidden = false;
     state.result.opportunities.forEach(function (o) { o.review = review(o.id); });
-    $("dataset-label").textContent = state.source === "sample" ? "Sample shop. These are not real customers." : "Your file: " + state.fileName + ". Only in this browser.";
+    $("dataset-label").textContent = state.source === "sample" ? "Sample shop. These are not real customers."
+      : state.source === "mine" ? "Your list. Saved only in this browser, on this device."
+      : "Your file: " + state.fileName + ". Only in this browser.";
     $("reset-sample").hidden = state.source === "sample";
+    $("use-mine").hidden = state.source === "mine";
+    $("add-inquiry").hidden = state.source !== "mine";
     if (state.selected && !findOpp(state.selected)) state.selected = null;
     renderAll();
   }
@@ -114,11 +138,12 @@
     $("t-quiet").textContent = open("quiet");
     $("t-review").textContent = s.review;
     $("m-potential").textContent = money(s.potential, "$0");
-    $("m-unknown").textContent = s.potentialUnknown ? s.potentialUnknown + " more with no price given, or no currency. Not counted." : "Every open follow-up has a stated price.";
+    $("m-unknown").textContent = s.potentialUnknown ? s.potentialUnknown + " more with no price given, or no currency. Not counted." : Object.keys(s.potential).length ? "Every open follow-up has a stated price." : "";
     $("m-booked").textContent = money(s.bookedValue, "None marked yet");
     $("m-booked").classList.toggle("is-empty", !Object.keys(s.bookedValue).length);
 
     var rep = state.result.report;
+    if (state.source === "mine") { renderMineReport(); return; }
     var skipped = rep.invalid.length + rep.duplicates.length + rep.conflicts.length;
     $("import-summary").textContent = "Import: " + rep.rows.length + " rows used" + (skipped ? ", " + skipped + " set aside" : "") + (rep.warnings.length ? ", " + rep.warnings.length + " note" + (rep.warnings.length > 1 ? "s" : "") : "");
     var body = $("import-body"); body.textContent = "";
@@ -136,6 +161,23 @@
     if (rep.unknownColumns.length) block("Columns ignored", [rep.unknownColumns.join(", ")], function (x) { return x; });
     if (rep.tooManyRows) block("Too many rows", ["Only the first " + E.DEFAULTS.maxRows + " rows were used."], function (x) { return x; });
     if (!body.childNodes.length) body.appendChild(el("p", null, "Every row was used."));
+    body.appendChild(el("p", "rules-version", "Rules version " + E.RULES_VERSION));
+  }
+
+  function renderMineReport() {
+    var n = state.entries.length;
+    $("import-summary").textContent = "Your list: " + n + " inquir" + (n === 1 ? "y" : "ies");
+    var body = $("import-body"); body.textContent = "";
+    body.appendChild(el("p", null, "Saved in this browser only. Clearing your browser data deletes it, so download a copy now and then."));
+    var dl = el("button", "btn btn-quiet", "Download a copy (CSV)"); dl.type = "button";
+    dl.disabled = !n;
+    dl.addEventListener("click", function () {
+      var blob = new Blob([ML.toCSV(state.entries, true)], { type: "text/csv" });
+      var a = el("a"); a.href = URL.createObjectURL(blob); a.download = "recoverai-my-list-" + ML.localToday() + ".csv";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    });
+    body.appendChild(dl);
     body.appendChild(el("p", "rules-version", "Rules version " + E.RULES_VERSION));
   }
 
@@ -161,7 +203,9 @@
     empty.hidden = !!opps.length;
     if (!opps.length) {
       empty.textContent = {
-        followup: "Nothing left to follow up. Change the settings above or load another file to look again.",
+        followup: state.source === "mine"
+          ? (state.entries.length ? "Nothing to follow up right now. Add new inquiries as they come in, or check back in a few days." : "Your list is empty. Add the inquiries you got this week: who asked, where, and any price you sent.")
+          : "Nothing left to follow up. Change the settings above or load another file to look again.",
         review: "No inquiries need a check.",
         done: "Nothing marked yet. When you mark an inquiry contacted, booked, lost or dismissed, finished ones show up here.",
         other: "Every inquiry is in another list."
@@ -191,13 +235,16 @@
   }
 
   function select(id) {
-    state.selected = id;
+    state.selected = id; state.adding = false;
     renderList(); renderDetail();
     document.body.classList.add("detail-open");
     $("detail").focus({ preventScroll: window.innerWidth > 1000 });
   }
 
+  function openSheet() { document.body.classList.add("detail-open"); $("detail").focus({ preventScroll: window.innerWidth > 1000 }); }
+
   function renderDetail() {
+    if (state.adding) { renderAddForm(); return; }
     var o = state.selected && findOpp(state.selected);
     $("detail-empty").hidden = !!o;
     var d = $("detail-body"); d.hidden = !o; d.textContent = "";
@@ -226,19 +273,21 @@
       var li = el("li", "tl-" + E.EVENTS[e.event].side);
       var line = el("p", "tl-line");
       line.appendChild(el("strong", null, E.EVENTS[e.event].label));
-      var bits = [E.fmtDate(e._t) + timeOf(e.date)];
+      var mine = state.source === "mine";  // typed-in entries have dates only, no real times
+      var bits = [E.fmtDate(e._t) + (mine ? "" : timeOf(e.date))];
       if (e.channel) bits.push(E.CHANNEL_LABELS[e.channel] || e.channel);
       if (e._amount != null) bits.push(E.fmtMoney(e._amount, e.currency));
       line.appendChild(el("span", null, bits.join(", ")));
       li.appendChild(line);
       if (e.note) li.appendChild(el("p", "tl-note", "“" + e.note + "”"));
-      li.appendChild(el("p", "tl-ref", "Record " + e.record_id + ", line " + e._line));
+      if (!mine) li.appendChild(el("p", "tl-ref", "Record " + e.record_id + ", line " + e._line));
       ol.appendChild(li);
     });
     d.appendChild(ol);
 
     if (o.status !== "waiting" && o.status !== "quiet") {
-      d.appendChild(el("p", "detail-foot", o.status === "review" ? "Fix the dates or names in your file, then load it again." : "RecoverAI won’t suggest a follow-up for this one."));
+      d.appendChild(el("p", "detail-foot", o.status === "review" ? (state.source === "mine" ? "Check the dates with Edit below." : "Fix the dates or names in your file, then load it again.") : o.status === "recent" ? "Not due yet. If nothing changes, it moves to To follow up once the wait in the settings above has passed." : "RecoverAI won’t suggest a follow-up for this one."));
+      appendEntryTools(d, o);
       return;
     }
 
@@ -305,6 +354,178 @@
       undo.addEventListener("click", function () { setReview(o.id, { state: "open", amount: null, currency: null, reason: null }); refresh(); announce("Reopened"); });
       d.appendChild(undo);
     }
+    appendEntryTools(d, o);
+  }
+
+  /* Edit, log a new message, or remove an inquiry the owner typed in. */
+  function appendEntryTools(d, o) {
+    var entry = state.source === "mine" && entryFor(o.id);
+    if (!entry) return;
+    d.appendChild(el("h3", "section-title", "New message in this thread?"));
+    var log = el("div", "outcome outcome-2");
+    [["them", "They wrote back today"], ["me", "I wrote back today"]].forEach(function (p) {
+      var b = el("button", "seg", p[1]); b.type = "button";
+      b.addEventListener("click", function () {
+        var today = ML.localToday();
+        var next = Object.assign({}, entry, { lastFrom: p[0], lastOn: today });
+        if (ML.check(next, today).length) { announce("That date doesn’t fit this inquiry. Use Edit instead."); return; }
+        Object.assign(entry, next); saveEntries();
+        if (p[0] === "me") setReview(o.id, { state: "open" });
+        reloadMine(o.id); announce("Updated");
+      });
+      log.appendChild(b);
+    });
+    d.appendChild(log);
+    var tools = el("div", "entry-tools");
+    var edit = el("button", "btn btn-quiet", "Edit details"); edit.type = "button";
+    edit.addEventListener("click", function () { startAdd(entry); });
+    var rm = el("button", "btn btn-quiet", "Remove from my list"); rm.type = "button";
+    rm.addEventListener("click", function () {
+      if (!window.confirm("Remove " + (entry.name || "this inquiry") + " from your list? This can’t be undone.")) return;
+      state.entries = state.entries.filter(function (x) { return x !== entry; }); saveEntries();
+      delete state.reviews[o.id]; saveReviews();
+      state.selected = null; state.view = "followup"; reloadMine(null); renderTabs(); renderList();
+      document.body.classList.remove("detail-open"); announce("Removed");
+    });
+    tools.appendChild(edit); tools.appendChild(rm);
+    d.appendChild(tools);
+  }
+
+  function reloadMine(selectId) {
+    state.csv = ML.toCSV(state.entries); state.selected = selectId;
+    analyze();
+    if (selectId) {
+      var o = findOpp(selectId);
+      if (o && !inView(o, state.view)) { state.view = ["followup", "review", "done", "other"].filter(function (v) { return inView(o, v); })[0] || state.view; renderTabs(); renderList(); }
+    }
+  }
+
+  /* ---------- quick add ---------- */
+  function startAdd(entry) {
+    state.adding = true; state.editing = entry ? entry.id : null;
+    if (!entry) state.selected = null;
+    renderList(); renderDetail(); openSheet();
+  }
+
+  function field(labelText, input, hint) {
+    var w = el("div", "qa-field");
+    var lab = el("label", null, labelText); lab.htmlFor = input.id;
+    if (hint) lab.appendChild(el("span", "opt", hint));
+    w.appendChild(lab); w.appendChild(input);
+    return w;
+  }
+  function input(id, type, value) { var i = el("input"); i.id = id; i.type = type; if (value != null) i.value = value; return i; }
+
+  function renderAddForm() {
+    var today = ML.localToday();
+    var editing = state.editing ? state.entries.filter(function (x) { return x.id === state.editing; })[0] : null;
+    var e = editing || { name: "", channel: "instagram", job: "", askedOn: today, price: "", priceOn: today, lastFrom: "them", lastOn: today };
+    var lastTouched = !!editing;
+
+    $("detail-empty").hidden = true;
+    var d = $("detail-body"); d.hidden = false; d.textContent = "";
+    var back = el("button", "back", "Back to the list"); back.type = "button";
+    back.addEventListener("click", cancel);
+    d.appendChild(back);
+
+    var form = el("form", "qa"); form.noValidate = true;
+    form.appendChild(el("h2", "qa-title", editing ? "Edit inquiry" : "Add an inquiry"));
+    form.appendChild(el("p", "qa-lede", "Who asked, where, and any price you sent. Saved only in this browser."));
+
+    var name = input("qa-name", "text", e.name); name.autocomplete = "off"; name.maxLength = 80; name.required = true;
+    form.appendChild(field("Customer name", name));
+
+    var ch = el("select"); ch.id = "qa-channel";
+    E.CHANNELS.forEach(function (c) { var op = el("option", null, E.CHANNEL_LABELS[c]); op.value = c; if (c === e.channel) op.selected = true; ch.appendChild(op); });
+    var job = input("qa-job", "text", e.job); job.maxLength = 80; job.placeholder = "Interior detail, Tahoe";
+    var asked = input("qa-asked", "date", e.askedOn); asked.max = today;
+
+    var row1 = el("div", "qa-row");
+    row1.appendChild(field("Where they asked", ch));
+    row1.appendChild(field("Asked on", asked));
+    form.appendChild(row1);
+    form.appendChild(field("What they want", job, "optional"));
+
+    var price = input("qa-price", "number", e.price); price.min = "0"; price.step = "1"; price.inputMode = "decimal"; price.placeholder = "0";
+    var priceOn = input("qa-price-on", "date", e.priceOn || e.askedOn); priceOn.max = today;
+    var row2 = el("div", "qa-row");
+    var pf = field("Price you sent", price, "optional, USD");
+    row2.appendChild(pf);
+    var pof = field("Sent on", priceOn);
+    row2.appendChild(pof);
+    form.appendChild(row2);
+
+    var who = el("fieldset", "qa-who");
+    who.appendChild(el("legend", null, "Who sent the last message?"));
+    var seg = el("div", "outcome outcome-2");
+    var lastFrom = e.lastFrom;
+    var whoBtns = {};
+    [["them", "They did"], ["me", "I did"]].forEach(function (p) {
+      var b = el("button", "seg", p[1]); b.type = "button";
+      b.addEventListener("click", function () { lastFrom = p[0]; lastTouched = true; paintWho(); });
+      whoBtns[p[0]] = b; seg.appendChild(b);
+    });
+    who.appendChild(seg);
+    var lastOn = input("qa-last-on", "date", e.lastOn); lastOn.max = today;
+    who.appendChild(field("On", lastOn));
+    form.appendChild(who);
+
+    function paintWho() {
+      Object.keys(whoBtns).forEach(function (k) { whoBtns[k].classList.toggle("is-on", k === lastFrom); whoBtns[k].setAttribute("aria-pressed", String(k === lastFrom)); });
+    }
+    function syncPrice() {
+      var has = price.value !== "";
+      priceOn.disabled = !has; pof.classList.toggle("is-off", !has);
+      if (!lastTouched) { lastFrom = has ? "me" : "them"; lastOn.value = has ? priceOn.value : asked.value; paintWho(); }
+    }
+    price.addEventListener("input", syncPrice);
+    priceOn.addEventListener("change", syncPrice);
+    asked.addEventListener("change", function () { if (price.value === "" || priceOn.value < asked.value) priceOn.value = asked.value; syncPrice(); });
+    lastOn.addEventListener("change", function () { lastTouched = true; });
+    paintWho(); syncPrice();
+
+    var err = el("div", "qa-errors"); err.setAttribute("role", "alert");
+    form.appendChild(err);
+
+    var actions = el("div", "draft-actions");
+    var save = el("button", "btn btn-primary", editing ? "Save changes" : "Add to my list"); save.type = "submit";
+    var cancelBtn = el("button", "btn btn-quiet", "Cancel"); cancelBtn.type = "button";
+    cancelBtn.addEventListener("click", cancel);
+    actions.appendChild(save);
+    if (state.entries.length || editing) actions.appendChild(cancelBtn);
+    form.appendChild(actions);
+
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var next = {
+        id: editing ? editing.id : ML.newId(),
+        name: name.value.trim(), channel: ch.value, job: job.value.trim(), askedOn: asked.value,
+        price: price.value === "" ? null : +price.value, currency: "USD",
+        priceOn: price.value === "" ? null : priceOn.value,
+        lastFrom: lastFrom, lastOn: lastOn.value
+      };
+      var problems = ML.check(next, ML.localToday());
+      err.textContent = "";
+      if (problems.length) {
+        var ul = el("ul"); problems.forEach(function (p) { ul.appendChild(el("li", null, p)); }); err.appendChild(ul);
+        return;
+      }
+      if (editing) Object.assign(editing, next); else state.entries.push(next);
+      var saved = saveEntries();
+      state.adding = false; state.editing = null;
+      reloadMine("q-" + next.id);
+      announce(saved ? (editing ? "Saved" : "Added to your list") : "Added, but this browser won’t keep it after you close the page");
+    });
+
+    d.appendChild(form);
+    setTimeout(function () { name.focus({ preventScroll: true }); }, 50);
+
+    function cancel() {
+      state.adding = false; state.editing = null;
+      if (!state.entries.length) { document.body.classList.remove("detail-open"); renderDetail(); return; }
+      renderDetail();
+      if (!state.selected) document.body.classList.remove("detail-open");
+    }
   }
 
   function timeOf(raw) {
@@ -316,5 +537,6 @@
 
   function refresh() { renderSummary(); renderTabs(); renderList(); renderDetail(); }
 
-  loadSample();
+  loadEntries();
+  if (state.entries.length) loadMine(); else loadSample();
 })();
