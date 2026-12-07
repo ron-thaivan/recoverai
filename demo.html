@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RecoverAI demo</title>
+<meta name="description" content="Try RecoverAI on a sample detailing shop's inquiries. Nothing is sent and nothing leaves your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css?v=4">
+<link rel="stylesheet" href="assets/app.css?v=4">
+</head>
+<body>
+<header class="app-bar">
+  <a class="wordmark" href="index.html"><span class="lamp" aria-hidden="true"></span>RecoverAI</a>
+  <p class="app-dataset" id="dataset-label">Sample shop. These are not real customers.</p>
+  <div class="app-bar-actions">
+    <label class="btn btn-ghost btn-file">
+      Load your own file
+      <input type="file" id="file-input" accept=".csv,text/csv" class="visually-hidden">
+    </label>
+    <button class="btn btn-light" id="reset-sample" type="button" hidden>Back to the sample</button>
+  </div>
+</header>
+
+<section class="controls" aria-label="Settings">
+  <label>As of <input type="date" id="as-of"></label>
+  <label>Reply window <select id="waiting-days"></select></label>
+  <label>Follow up after <select id="quiet-days"></select></label>
+  <p class="controls-note">Files you load are read in this browser and never uploaded. <a href="data/template.csv" download>Get the file template</a></p>
+</section>
+
+<div class="app" id="app">
+  <aside class="summary" aria-label="Summary">
+    <h1 class="summary-title">This week</h1>
+    <dl class="tallies">
+      <div class="tally tally-waiting"><dt>Waiting on you</dt><dd id="t-waiting">0</dd></div>
+      <div class="tally tally-quiet"><dt>Went quiet</dt><dd id="t-quiet">0</dd></div>
+      <div class="tally"><dt>Needs a check</dt><dd id="t-review">0</dd></div>
+    </dl>
+    <div class="money">
+      <p class="money-label">Prices you sent on open follow-ups</p>
+      <p class="money-value" id="m-potential">$0</p>
+      <p class="money-note" id="m-unknown"></p>
+      <p class="money-label">Booked after a follow-up</p>
+      <p class="money-value money-booked" id="m-booked">$0</p>
+      <p class="money-note">From what you mark. A booking after a follow-up isn’t proof the follow-up caused it.</p>
+    </div>
+    <details class="import-report" id="import-report">
+      <summary id="import-summary">Import details</summary>
+      <div id="import-body"></div>
+    </details>
+  </aside>
+
+  <section class="list-pane" aria-label="Inquiries">
+    <div class="list-head">
+      <div class="tabs" role="tablist" aria-label="Show">
+        <button role="tab" class="tab" data-view="followup" aria-selected="true">To follow up <span class="tab-count" id="c-followup"></span></button>
+        <button role="tab" class="tab" data-view="review" aria-selected="false">Needs a check <span class="tab-count" id="c-review"></span></button>
+        <button role="tab" class="tab" data-view="done" aria-selected="false">Done <span class="tab-count" id="c-done"></span></button>
+        <button role="tab" class="tab" data-view="other" aria-selected="false">Not flagged <span class="tab-count" id="c-other"></span></button>
+      </div>
+      <label class="sort">Sort <select id="sort">
+        <option value="age">Longest waiting</option>
+        <option value="value">Highest price</option>
+      </select></label>
+    </div>
+    <ul class="rows" id="rows"></ul>
+    <div class="empty" id="empty" hidden></div>
+  </section>
+
+  <section class="detail" id="detail" aria-label="Selected inquiry" tabindex="-1">
+    <div class="detail-empty" id="detail-empty">
+      <p>Pick an inquiry to see why it was flagged and the reply you could send.</p>
+    </div>
+    <div class="detail-body" id="detail-body" hidden></div>
+  </section>
+</div>
+
+<div class="fatal" id="fatal" hidden role="alert"></div>
+<p class="visually-hidden" aria-live="polite" id="live"></p>
+
+<script src="src/engine.js?v=4"></script>
+<script src="src/app.js?v=4"></script>
+</body>
+</html>

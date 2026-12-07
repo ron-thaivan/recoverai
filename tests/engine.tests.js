@@ -1,0 +1,165 @@
+/* Engine tests. Run by opening tests/index.html through the local server. */
+(function () {
+  "use strict";
+  var E = window.RecoverEngine;
+  var results = [];
+
+  function test(name, fn) {
+    try { fn(); results.push({ name: name, ok: true }); }
+    catch (err) { results.push({ name: name, ok: false, error: err && err.message ? err.message : String(err) }); }
+  }
+  function eq(actual, expected, msg) {
+    var a = JSON.stringify(actual), b = JSON.stringify(expected);
+    if (a !== b) throw new Error((msg ? msg + ": " : "") + "expected " + b + ", got " + a);
+  }
+  function ok(cond, msg) { if (!cond) throw new Error(msg || "assertion failed"); }
+  function byId(opps, id) { var o = opps.filter(function (x) { return x.id === id; })[0]; ok(o, "missing " + id); return o; }
+
+  var HEADER = "record_id,opportunity_id,event,date,channel,customer,service,vehicle,amount,currency,note,do_not_contact\n";
+  var OPTS = { asOf: "2026-12-07" };
+
+  function runTests(sample) {
+    /* CSV parsing */
+    test("parses quoted commas, escaped quotes and newlines inside quotes", function () {
+      var rows = E.parseCSV('a,b,c\n1,"x, y","say ""hi""\nthere"\n');
+      eq(rows.length, 2);
+      eq(rows[1].cells, ["1", "x, y", 'say "hi"\nthere']);
+    });
+    test("handles CRLF line endings and a byte-order mark", function () {
+      var rows = E.parseCSV("﻿a,b\r\n1,2\r\n");
+      eq(rows[0].cells, ["a", "b"]); eq(rows[1].cells, ["1", "2"]);
+    });
+    test("reports an unclosed quote instead of guessing", function () {
+      var threw = false;
+      try { E.parseCSV('a,b\n1,"broken\n'); } catch (e) { threw = /quoted value/.test(e.message); }
+      ok(threw, "expected a clear error");
+    });
+
+    /* Validation */
+    test("empty file gives a fatal, actionable message", function () {
+      var r = E.run("", OPTS); ok(/empty/.test(r.report.fatal)); eq(r.opportunities.length, 0);
+    });
+    test("missing required columns stop the import and name the columns", function () {
+      var r = E.run("record_id,event\nx,inquiry\n", OPTS);
+      ok(/opportunity_id, date/.test(r.report.fatal), r.report.fatal);
+    });
+    test("impossible dates are rejected", function () {
+      var r = E.run(HEADER + "a,o,inquiry,2026-02-30,,,,,,,,\n", OPTS);
+      eq(r.report.invalid.length, 1); ok(/date/.test(r.report.invalid[0].reasons[0]));
+    });
+    test("amounts accept $ and thousands separators; negatives are rejected", function () {
+      var r = E.run(HEADER + "a,o,price_sent,2026-12-01,,,,,\"$1,200\",USD,,\nb,p,price_sent,2026-12-01,,,,,-5,USD,,\n", OPTS);
+      eq(r.report.rows[0]._amount, 1200); eq(r.report.invalid.length, 1);
+    });
+    test("do_not_contact must be a clear true/false", function () {
+      var r = E.run(HEADER + "a,o,inquiry,2026-12-01,,,,,,,,maybe\n", OPTS);
+      eq(r.report.invalid.length, 1);
+    });
+
+    /* Sample file, end to end */
+    var res = E.run(sample, OPTS);
+    var opps = res.opportunities;
+
+    test("sample: invalid rows, duplicates and conflicts are reported, not silently dropped", function () {
+      eq(res.report.invalid.map(function (x) { return x.recordId; }), ["r-028", "r-029"]);
+      eq(res.report.duplicates.map(function (x) { return x.recordId; }), ["r-001"]);
+      eq(res.report.conflicts.map(function (x) { return x.recordId; }), ["r-003"]);
+      eq(res.report.rows.length, 27);
+      eq(opps.length, 14);
+    });
+    test("sample: price sent in a DM, then silence, is flagged as went quiet", function () {
+      var o = byId(opps, "demo-001");
+      eq([o.status, o.stage.key, o.daysSinceLast], ["quiet", "chat_price", 6]);
+      eq(o.value, { amount: 240, currency: "USD", recordId: "r-002" });
+    });
+    test("sample: customer spoke last, so it is waiting on the owner", function () {
+      eq(byId(opps, "demo-002").status, "waiting");
+      var o = byId(opps, "demo-013"); eq([o.status, o.daysSinceLast], ["waiting", 11]);
+    });
+    test("sample: a customer who already replied gets an apology, not a first-contact greeting", function () {
+      var d = byId(opps, "demo-013").draft;
+      ok(/sorry for the slow reply/.test(d) && !/thanks for reaching out/.test(d), d);
+      ok(/via text/.test(byId(opps, "demo-013").reason), byId(opps, "demo-013").reason);
+    });
+    test("sample: formal quote and no-price replies are distinguished", function () {
+      eq(byId(opps, "demo-003").stage.key, "formal_quote");
+      var o = byId(opps, "demo-004"); eq([o.status, o.stage.key], ["quiet", "no_price"]); eq(o.value, null);
+    });
+    test("sample: booked, declined, do-not-contact and too-old inquiries are excluded with reasons", function () {
+      ["demo-005", "demo-006", "demo-007", "demo-011"].forEach(function (id) {
+        var o = byId(opps, id); eq(o.status, "excluded", id); ok(o.reason.length > 10, id + " has no reason");
+      });
+      ok(/do not contact/i.test(byId(opps, "demo-007").reason));
+      eq(byId(opps, "demo-007").draft, "");
+    });
+    test("sample: future dates and mismatched customers go to review", function () {
+      eq(byId(opps, "demo-012").status, "review"); ok(byId(opps, "demo-012").flags.indexOf("future_date") !== -1);
+      eq(byId(opps, "demo-014").status, "review"); ok(byId(opps, "demo-014").flags.indexOf("customer_conflict") !== -1);
+    });
+    test("sample: an inquiry from today stays out of the list", function () {
+      eq(byId(opps, "demo-008").status, "recent");
+    });
+    test("sample: missing currency keeps the amount out of totals and out of the draft", function () {
+      var o = byId(opps, "demo-010");
+      ok(o.flags.indexOf("currency_missing") !== -1);
+      ok(!/200/.test(o.draft), "draft should not state an amount without a currency");
+    });
+    test("sample: instructions inside imported notes never reach the draft", function () {
+      var o = byId(opps, "demo-009");
+      eq(o.status, "waiting");
+      ok(!/ignore|instruction|50%|code/i.test(o.draft), "draft leaked note text: " + o.draft);
+    });
+    test("drafts never promise discounts or invent prices", function () {
+      opps.forEach(function (o) {
+        if (!o.draft) return;
+        ok(!/discount|% off|guarantee|free/i.test(o.draft), o.id + ": " + o.draft);
+        var m = o.draft.match(/\$[\d,]+/g) || [];
+        m.forEach(function (p) { ok(o.value && o.value.currency, o.id + " invented a price"); });
+      });
+      ok(/\$240/.test(byId(opps, "demo-001").draft), "known price should be used");
+    });
+    test("summary keeps potential value, unknown values and owner-confirmed bookings apart", function () {
+      var s = E.summarize(opps, {});
+      eq([s.waiting, s.quiet, s.review, s.excluded, s.recent], [3, 4, 2, 4, 1]);
+      eq(s.potential, { USD: 1165 }); eq(s.potentialUnknown, 4); eq(s.bookedValue, {});
+      var s2 = E.summarize(opps, { "demo-001": { state: "booked", amount: 240, currency: "USD" }, "demo-003": { state: "dismissed" } });
+      eq(s2.potential, { USD: 275 }); eq(s2.bookedValue, { USD: 240 }); eq([s2.booked, s2.dismissed], [1, 1]);
+    });
+    test("thresholds are configurable", function () {
+      var r = E.run(sample, { asOf: "2026-12-07", quietDays: 7 });
+      eq(byId(r.opportunities, "demo-001").status, "recent");
+    });
+    test("importing the same file twice creates no extra opportunities", function () {
+      var lines = sample.trim().split("\n");
+      var twice = sample.trim() + "\n" + lines.slice(1).join("\n") + "\n";
+      var r = E.run(twice, OPTS);
+      eq(r.opportunities.length, 14);
+      eq(JSON.stringify(r.opportunities.map(function (o) { return [o.id, o.status]; })),
+        JSON.stringify(opps.map(function (o) { return [o.id, o.status]; })));
+    });
+    test("same input gives the same output", function () {
+      eq(JSON.stringify(E.run(sample, OPTS).opportunities), JSON.stringify(opps));
+    });
+  }
+
+  function render() {
+    var passed = results.filter(function (r) { return r.ok; }).length;
+    var out = document.getElementById("out");
+    out.textContent = "";
+    results.forEach(function (r) {
+      var li = document.createElement("li");
+      li.textContent = (r.ok ? "PASS  " : "FAIL  ") + r.name + (r.ok ? "" : "  —  " + r.error);
+      li.className = r.ok ? "pass" : "fail";
+      out.appendChild(li);
+    });
+    var sum = passed + " of " + results.length + " passed (rules " + E.RULES_VERSION + ")";
+    document.getElementById("summary").textContent = sum;
+    document.title = (passed === results.length ? "PASS " : "FAIL ") + sum;
+  }
+
+  fetch("../data/sample-shop.csv").then(function (r) {
+    if (!r.ok) throw new Error("Could not load sample file: HTTP " + r.status);
+    return r.text();
+  }).then(function (text) { runTests(text); render(); })
+    .catch(function (e) { results.push({ name: "load sample", ok: false, error: e.message }); render(); });
+})();
