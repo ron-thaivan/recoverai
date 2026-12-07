@@ -38,6 +38,6 @@ The input format and rules are documented in the project vault: `Big Vault/Recov
 
 ## Settings to change before going public
 
-- `assets/site.js` → `CONTACT_URL`: where "Ask for a free audit" points, such as a form or a `mailto:` link. While it's empty, the button stays hidden.
+- Free audit requests: the form in `index.html` (`#audit-form`) posts to the founder's Google Form "RecoverAI free audit requests". To switch forms, change its `action` URL and the `entry.*` field names, and `FORM_VIEW_URL` in `assets/site.js`.
 - Hosting: any free static host works (GitHub Pages, Netlify, Cloudflare Pages). Each needs the founder's own account.
 - The name "RecoverAI" is provisional. Check that it's available before any public launch.
