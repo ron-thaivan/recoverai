@@ -31,9 +31,9 @@ main > section:first-child { border-top: 0; }
 @keyframes redraw { 0% { background-size: 100% 2px; background-position-x: right; } 45% { background-size: 0% 2px; background-position-x: right; } 46% { background-position-x: left; background-size: 0% 2px; } 100% { background-size: 100% 2px; background-position-x: left; } }
 
 /* ---------- dark grounds swap the contextual ink; light panels inside them swap it back ---------- */
-.bar, .front, .week, .price, .foot { --ink: var(--ink-light); --ink-soft: var(--ink-soft-light); --btn-fg: var(--ink-dark); color: var(--ink); }
+.bar, .front, .week, .price, .foot { --ink: var(--ink-light); --ink-soft: var(--ink-soft-light); --btn-fg: var(--ink-dark); --focus: var(--clay-light); color: var(--ink); }
 .week, .price { --ink-soft: #f1e2d4; }
-.facts, .thread, .warn-box { --ink: var(--ink-dark); --ink-soft: var(--ink-soft-dark); --btn-fg: var(--paper); color: var(--ink); }
+.facts, .thread, .warn-box { --ink: var(--ink-dark); --ink-soft: var(--ink-soft-dark); --btn-fg: var(--paper); --focus: var(--signal); color: var(--ink); }
 .front, .week, .price { border-top-color: transparent; }
 .front + section, .week + section, .price + section { border-top-color: transparent; }
 
@@ -121,7 +121,7 @@ main > section:first-child { border-top: 0; }
 .gap::before, .gap::after { content: ""; flex: 1; height: 1px; background: var(--hair); }
 
 .flag { margin: 0 18px 18px; border: var(--rule-w) solid var(--ink); padding: 16px 16px 14px; background: var(--paper); }
-.stamp { display: inline-block; margin: 0 0 10px; padding: .08em .38em .02em; background: var(--signal); color: var(--ink); font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; font-size: var(--step-1); line-height: 1.1; transform: rotate(-3deg); transform-origin: 30% 60%; }
+.stamp { display: inline-block; margin: 0 0 10px; padding: .08em .38em .02em; background: var(--signal); color: var(--paper); font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; font-size: var(--step-1); line-height: 1.1; transform: rotate(-3deg); transform-origin: 30% 60%; }
 .flag-why { margin: 0 0 10px; font-family: var(--font-semi); font-weight: 500; }
 .flag-draft { margin: 0; padding: 12px 14px; background: var(--clay-wash); border: 1px solid var(--hair); font-size: var(--step--1); line-height: 1.5; }
 .flag-outcome { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }

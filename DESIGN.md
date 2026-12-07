@@ -18,7 +18,7 @@ Warm, earthy grounds with white actions. Dark sections swap the contextual `--in
 | `--ink-light` / `--ink-soft-light` | #f6f0ea / #d3c3b4 | Text on dark grounds |
 | `--clay` / `--clay-light` | #d4a57f / #f0d3b8 | Accents on dark: wordmark, day marker, outbound bubble, selection |
 | `--clay-wash` | #f5e8db | Selected rows, draft boxes |
-| `--signal` | #ff6a3d | Only "went quiet" / "waiting" flags and focus rings |
+| `--signal` / `--signal-ink` | #a85d3f / #7a3f28 | Muted terracotta, only for "went quiet" / "waiting" flags and focus rings on light grounds (clay-light rings on dark). No bright or neon accents anywhere (founder, 2026-12-07). |
 
 ## Type
 
@@ -43,3 +43,7 @@ GSAP 3.15 (standard no-charge license), ScrollTrigger and SplitText, vendored in
 ## Components
 
 `.btn-primary` (ink), `.btn-ghost` (outlined), `.btn-light` (white on ink); `.text-link` with a redrawn underline; `.facts` table with expanding rows; `.warn-box` with an ink title bar; FAQ `details` with animated height.
+
+## Demo (tool surface)
+
+Calmer than the landing page (2026-12-07): a linen app bar, 1px hairline dividers instead of heavy rules, underline tabs, status shown as small text with a square mark (no badge boxes), a soft sand tint for the selected row, hairline-bordered buttons with no lift.

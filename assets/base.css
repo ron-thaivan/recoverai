@@ -1,6 +1,6 @@
 /* Shared tokens for the RecoverAI site and demo.
    World: a detailing-product label set in a warm espresso, walnut and linen palette
-   (after Squarespace Scheduling); signal orange only for "went quiet" / "waiting". */
+   (after Squarespace Scheduling); muted terracotta only for "went quiet" / "waiting". */
 
 @font-face { font-family: "Host Grotesk"; font-style: normal; font-weight: 300 800; font-display: swap;
   src: url("fonts/host-grotesk-latin.woff2") format("woff2");
@@ -11,7 +11,7 @@
 
 :root {
   /* palette after Squarespace Scheduling: espresso grounds, walnut, sand panels,
-     white actions, pine green; signal orange only for "went quiet" / "waiting" */
+     white actions, pine green; muted terracotta (no bright accents) only for "went quiet" / "waiting" */
   --espresso: #281e19;      /* dark grounds: bar, hero */
   --espresso-deep: #1a1310; /* footer */
   --walnut: #724d2f;        /* the week scene */
@@ -31,10 +31,11 @@
   --btn-fg: var(--paper);
   --rule: var(--ink);
   --hair: #d9cbbd;
-  --signal: #ff6a3d;
-  --signal-wash: #ffe1d5;
+  --signal: #a85d3f;        /* muted terracotta: flags and focus rings, 4.3:1 on linen */
+  --signal-wash: #f0e2d7;
+  --signal-ink: #7a3f28;    /* flag text on light grounds */
   --ok: #1e4c41;
-  --bad: #b3261e;
+  --bad: #973b2d;
 
   /* legacy names used by the demo */
   --midnight: var(--espresso);
@@ -83,7 +84,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 ::selection { background: var(--clay-light); color: var(--ink-dark); }
 input, textarea { caret-color: var(--signal); }
 
-:focus-visible { outline: 3px solid var(--signal); outline-offset: 3px; border-radius: 0; }
+:focus-visible { outline: 3px solid var(--focus, var(--signal)); outline-offset: 3px; border-radius: 0; }
 
 .num { font-variant-numeric: tabular-nums; }
 
