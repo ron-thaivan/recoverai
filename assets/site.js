@@ -5,8 +5,8 @@
 (function () {
   "use strict";
 
-  // Where "Ask for a free audit" should go (a form or mailto: link). Empty keeps the button hidden.
-  var CONTACT_URL = "";
+  // Audit requests post to the founder's Google Form ("RecoverAI free audit requests").
+  var FORM_VIEW_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfnhvNpFCPQvYROo_ppfemB16k4xz_OKd7BEgGOL9BTX9sPyQ/viewform";
   var SAMPLE_AS_OF = "2026-12-07";
   var FACT_ROWS = 4;
 
@@ -25,12 +25,56 @@
     return n;
   }
 
-  /* ---------- audit link, rules version ---------- */
-  if (CONTACT_URL) {
-    var a = $("audit-link");
-    a.href = CONTACT_URL; a.hidden = false;
-    $("audit-pending").hidden = true;
-  }
+  /* ---------- free audit request form ---------- */
+  (function () {
+    var toggle = $("audit-toggle"), panel = $("audit-panel"), form = $("audit-form");
+    if (!toggle || !panel || !form) return;
+    var status = $("audit-status"), submit = $("audit-submit"), done = $("audit-done");
+
+    function refreshTriggers() { if (window.ScrollTrigger) window.ScrollTrigger.refresh(); }
+    function setOpen(open) {
+      toggle.setAttribute("aria-expanded", String(open));
+      panel.classList.toggle("is-open", open);
+      if (open) {
+        panel.removeAttribute("inert");
+        setTimeout(function () { $("f-name").focus({ preventScroll: true }); }, reduceMotion ? 0 : 260);
+      } else {
+        panel.setAttribute("inert", "");
+      }
+      setTimeout(refreshTriggers, 480);
+    }
+    toggle.addEventListener("click", function () {
+      setOpen(toggle.getAttribute("aria-expanded") !== "true");
+    });
+
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+      submit.disabled = true;
+      status.textContent = "Sending…";
+      // Google Forms doesn't allow reading the reply from another site, so a completed
+      // request counts as sent; a network failure shows the fallback link.
+      fetch(form.action, { method: "POST", mode: "no-cors", body: new URLSearchParams(new FormData(form)) })
+        .then(function () {
+          status.textContent = "";
+          form.hidden = true;
+          done.hidden = false;
+          done.focus({ preventScroll: true });
+          toggle.disabled = true;
+          toggle.textContent = "Request sent";
+          setTimeout(refreshTriggers, 100);
+        })
+        .catch(function () {
+          submit.disabled = false;
+          status.textContent = "";
+          var msg = el("span", null, "Couldn't send. Check your connection and try again, or ");
+          var link = el("a", null, "use the Google form");
+          link.href = FORM_VIEW_URL; link.target = "_blank"; link.rel = "noopener";
+          status.appendChild(msg); status.appendChild(link); status.appendChild(document.createTextNode("."));
+        });
+    });
+  })();
+
   if (E && $("rules-version")) $("rules-version").textContent = E.RULES_VERSION;
 
   /* ---------- bar: gains a hairline once you scroll past the hero ---------- */

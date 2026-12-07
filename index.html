@@ -11,8 +11,8 @@
 <meta property="og:type" content="website">
 <link rel="preload" href="assets/fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add("js");</script>
-<link rel="stylesheet" href="assets/base.css?v=8">
-<link rel="stylesheet" href="assets/site.css?v=8">
+<link rel="stylesheet" href="assets/base.css?v=9">
+<link rel="stylesheet" href="assets/site.css?v=9">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -180,9 +180,41 @@
         <p class="prose">After the test, the plan is $49 a month. That number may change based on what the test shows.</p>
         <div class="price-actions">
           <a class="btn btn-primary" href="demo.html">Try the demo <span class="arrow" aria-hidden="true">→</span></a>
-          <a class="btn btn-ghost" id="audit-link" href="#" hidden>Ask for a free audit</a>
+          <button class="btn btn-ghost" id="audit-toggle" type="button" aria-expanded="false" aria-controls="audit-panel">Ask for a free audit</button>
         </div>
-        <p class="fine" id="audit-pending">Audit requests open soon.</p>
+        <div class="audit" id="audit-panel" inert>
+          <div class="audit-inner">
+            <form class="audit-form" id="audit-form" action="https://docs.google.com/forms/d/e/1FAIpQLSfnhvNpFCPQvYROo_ppfemB16k4xz_OKd7BEgGOL9BTX9sPyQ/formResponse" method="post" target="_blank">
+              <h3 class="audit-title">Ask for a free audit</h3>
+              <p class="audit-lede">Tell us how to reach you. We'll reply to set up a short look at your recent inquiries.</p>
+              <div class="field">
+                <label for="f-name">Your name</label>
+                <input id="f-name" name="entry.1922881392" type="text" autocomplete="name" required maxlength="120">
+              </div>
+              <div class="field">
+                <label for="f-contact">Email or phone</label>
+                <input id="f-contact" name="entry.201859112" type="text" autocomplete="email" inputmode="email" required maxlength="160">
+              </div>
+              <div class="field">
+                <label for="f-biz">Business name and city <span class="opt">optional</span></label>
+                <input id="f-biz" name="entry.494419622" type="text" autocomplete="organization" maxlength="160">
+              </div>
+              <div class="field">
+                <label for="f-note">Anything else we should know? <span class="opt">optional</span></label>
+                <textarea id="f-note" name="entry.2072667833" rows="3" maxlength="1500"></textarea>
+              </div>
+              <div class="audit-actions">
+                <button class="btn btn-primary" type="submit" id="audit-submit">Send request</button>
+                <p class="audit-status" id="audit-status" role="status" aria-live="polite"></p>
+              </div>
+              <p class="audit-fine">Your details go to the RecoverAI founder through Google Forms and are used only to reply to you.</p>
+            </form>
+            <div class="audit-done" id="audit-done" hidden tabindex="-1">
+              <h3 class="audit-title">Request sent</h3>
+              <p class="audit-lede">Thanks. We'll get back to you at the email or phone you gave.</p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -228,10 +260,10 @@
   </div>
 </footer>
 
-<script src="src/engine.js?v=8"></script>
+<script src="src/engine.js?v=9"></script>
 <script src="assets/vendor/gsap.min.js"></script>
 <script src="assets/vendor/ScrollTrigger.min.js"></script>
 <script src="assets/vendor/SplitText.min.js"></script>
-<script src="assets/site.js?v=8"></script>
+<script src="assets/site.js?v=9"></script>
 </body>
 </html>
