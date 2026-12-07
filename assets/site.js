@@ -33,7 +33,7 @@
   }
   if (E && $("rules-version")) $("rules-version").textContent = E.RULES_VERSION;
 
-  /* ---------- bar: lime over the lime band, label-white after it ---------- */
+  /* ---------- bar: gains a hairline once you scroll past the hero ---------- */
   var bar = $("bar");
   var front = document.querySelector(".front");
   var ticking = false;
@@ -58,7 +58,7 @@
       if (bar) {
         var r = document.createElementNS(ns, "rect");
         r.setAttribute("x", x); r.setAttribute("y", 0); r.setAttribute("width", w); r.setAttribute("height", 56);
-        r.setAttribute("fill", "#111411");
+        r.setAttribute("fill", "currentColor");
         svg.appendChild(r);
       }
       x += w; bar = !bar;

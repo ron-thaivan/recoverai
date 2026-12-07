@@ -1,6 +1,6 @@
 /* Shared tokens for the RecoverAI site and demo.
-   World: a detailing-product label. Bottle-white stock, one acid-lime print band,
-   black ink and heavy print rules; signal orange only for "went quiet" / "waiting". */
+   World: a detailing-product label set in a warm espresso, walnut and linen palette
+   (after Squarespace Scheduling); signal orange only for "went quiet" / "waiting". */
 
 @font-face { font-family: "Sofia Sans Extra Condensed"; font-style: normal; font-weight: 1 1000; font-display: swap;
   src: url("fonts/sofia-sans-extra-condensed-latin.woff2") format("woff2");
@@ -19,30 +19,41 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
 :root {
-  /* the label */
-  --stock: #f2f4f0;         /* bottle-white label stock, the page ground */
-  --paper: #ffffff;         /* inner panels */
-  --ink: #111411;           /* print black */
-  --ink-soft: #454c45;      /* secondary print, 8.6:1 on stock */
-  --rule: #111411;          /* print rules are ink */
-  --hair: #c9cec6;          /* hairlines inside panels */
-  --lime: #c8ef3a;          /* the print band */
-  --lime-deep: #b3dc1c;
-  --lime-wash: #eef9cd;
-  --signal: #ff5a1f;        /* went quiet / waiting; ink text only on it */
-  --signal-wash: #ffe3d6;
-  --ok: #1f6b45;
+  /* palette after Squarespace Scheduling: espresso grounds, walnut, sand panels,
+     white actions, pine green; signal orange only for "went quiet" / "waiting" */
+  --espresso: #281e19;      /* dark grounds: bar, hero */
+  --espresso-deep: #1a1310; /* footer */
+  --walnut: #724d2f;        /* the week scene */
+  --pine: #1e4c41;          /* price band */
+  --clay: #d4a57f;          /* accent on dark: marks, wordmark */
+  --clay-light: #f0d3b8;    /* outbound bubble, titles on walnut, selection */
+  --clay-wash: #f5e8db;     /* selected rows, draft boxes */
+  --stock: #f6f0ea;         /* linen page ground */
+  --sand: #e9ddd1;          /* quiet panels */
+  --paper: #ffffff;
+  --ink-dark: #1f1814;      /* warm near-black text on light grounds */
+  --ink-soft-dark: #5c4d42; /* 7:1 on linen */
+  --ink-light: #f6f0ea;     /* text on dark grounds */
+  --ink-soft-light: #d3c3b4;
+  --ink: var(--ink-dark);   /* contextual: dark sections swap these two */
+  --ink-soft: var(--ink-soft-dark);
+  --btn-fg: var(--paper);
+  --rule: var(--ink);
+  --hair: #d9cbbd;
+  --signal: #ff6a3d;
+  --signal-wash: #ffe1d5;
+  --ok: #1e4c41;
   --bad: #b3261e;
 
-  /* legacy names used by the demo, mapped onto the label */
-  --midnight: var(--ink);
-  --midnight-2: #262b26;
+  /* legacy names used by the demo */
+  --midnight: var(--espresso);
+  --midnight-2: #3a2c24;
   --clearcoat: var(--stock);
   --pearl: var(--hair);
-  --foam: var(--lime-wash);
-  --text: var(--ink);
-  --text-soft: var(--ink-soft);
-  --teal: var(--ink);
+  --foam: var(--clay-wash);
+  --text: var(--ink-dark);
+  --text-soft: var(--ink-soft-dark);
+  --teal: var(--ink-dark);
   --teal-ink: #000000;
   --amber: var(--signal);
   --amber-soft: var(--signal-wash);
@@ -78,7 +89,7 @@ body { margin: 0; background: var(--stock); color: var(--ink); font-family: var(
 img, svg, canvas { display: block; max-width: 100%; }
 a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1.5px; }
 button, input, select, textarea { font: inherit; color: inherit; }
-::selection { background: var(--lime); color: var(--ink); }
+::selection { background: var(--clay-light); color: var(--ink-dark); }
 input, textarea { caret-color: var(--signal); }
 
 :focus-visible { outline: 3px solid var(--signal); outline-offset: 3px; border-radius: 0; }
@@ -91,13 +102,13 @@ input, textarea { caret-color: var(--signal); }
 .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .55em; min-height: 48px; padding: 0 1.35em; border-radius: 2px; border: var(--rule-w) solid var(--ink); font-family: var(--font-semi); font-weight: 700; font-size: var(--step-0); letter-spacing: .01em; text-decoration: none; cursor: pointer;
   transition: transform 160ms var(--ease), box-shadow 200ms var(--ease), background-color 160ms ease, color 160ms ease; }
 .btn:active { transform: scale(0.97); }
-.btn-primary { background: var(--ink); color: var(--paper); }
+.btn-primary { background: var(--ink); color: var(--btn-fg); }
 .btn-ghost { background: transparent; color: inherit; }
-.btn-light { background: var(--paper); color: var(--ink); }
+.btn-light { background: var(--paper); color: var(--ink-dark); }
 @media (hover: hover) {
-  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 14px -6px rgba(17, 20, 17, .45); }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -8px rgba(26, 19, 16, .55); }
   .btn:hover:active { transform: translateY(0) scale(0.97); box-shadow: none; }
-  .btn-ghost:hover { background: rgba(17, 20, 17, .06); }
+  .btn-ghost:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
 }
 .btn .arrow { transition: transform 200ms var(--ease); }
 @media (hover: hover) { .btn:hover .arrow { transform: translateX(3px); } }

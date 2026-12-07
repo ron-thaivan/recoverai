@@ -1,19 +1,24 @@
 # RecoverAI design system
 
-World: a detailing-product label. The page reads like the bottle on a detailer's shelf: a product name, directions for use, a warnings box and fine print. Chosen 2026-12-07 to replace the earlier midnight/serif look, which read as AI-made.
+World: a detailing-product label in a warm espresso, walnut and linen palette. The page reads like the bottle on a detailer's shelf: a product name, directions for use, a warnings box and fine print. Chosen 2026-12-07 to replace the earlier midnight/serif look, which read as AI-made.
 
-## Color (Committed strategy)
+## Color (after Squarespace Scheduling, pinned by the founder 2026-12-07)
+
+Warm, earthy grounds with white actions. Dark sections swap the contextual `--ink` / `--ink-soft` to light values; light panels inside them (facts table, thread, warnings box) swap back.
 
 | Token | Value | Job |
 |---|---|---|
-| `--stock` | #f2f4f0 | Page ground, cool bottle-white (not cream) |
-| `--paper` | #ffffff | Inner panels: the facts table, thread, warnings |
-| `--ink` | #111411 | All type, print rules, primary buttons, one dark section |
-| `--ink-soft` | #454c45 | Secondary text (8.6:1 on stock) |
-| `--lime` | #c8ef3a | The print band: hero, price section, outbound bubble, selection |
-| `--lime-wash` | #eef9cd | Selected rows, draft boxes |
-| `--signal` | #ff5a1f | Only "went quiet" / "waiting" flags and focus rings; ink text on it |
-| `--hair` | #c9cec6 | Hairlines inside panels |
+| `--espresso` | #281e19 | Bar and hero ground |
+| `--walnut` | #724d2f | "One price, one week" ground |
+| `--pine` | #1e4c41 | Price band; "booked" green in the demo |
+| `--espresso-deep` | #1a1310 | Footer |
+| `--stock` | #f6f0ea | Linen page ground for light sections |
+| `--paper` | #ffffff | Panels; primary buttons on dark grounds |
+| `--ink-dark` / `--ink-soft-dark` | #1f1814 / #5c4d42 | Text on light grounds |
+| `--ink-light` / `--ink-soft-light` | #f6f0ea / #d3c3b4 | Text on dark grounds |
+| `--clay` / `--clay-light` | #d4a57f / #f0d3b8 | Accents on dark: wordmark, day marker, outbound bubble, selection |
+| `--clay-wash` | #f5e8db | Selected rows, draft boxes |
+| `--signal` | #ff6a3d | Only "went quiet" / "waiting" flags and focus rings |
 
 ## Type
 

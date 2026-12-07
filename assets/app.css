@@ -57,7 +57,7 @@ body { background: var(--clearcoat); }
 .rows li + li { border-top: 1px solid var(--pearl); }
 .row { width: 100%; text-align: left; border: 0; background: transparent; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "top value" "job value" "meta meta"; gap: 2px 16px; padding: 16px 14px; border-radius: 2px; position: relative; transition: background-color .2s; }
 @media (hover: hover) { .row:hover { background: var(--white); } }
-.row.is-selected { background: var(--lime-wash); box-shadow: inset 0 0 0 2px var(--ink); }
+.row.is-selected { background: var(--clay-wash); box-shadow: inset 0 0 0 2px var(--ink); }
 .row-top { grid-area: top; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .row-name { font-weight: 700; font-size: var(--step-0); }
 .row-job { grid-area: job; color: var(--text-soft); font-size: var(--step--1); }
@@ -157,8 +157,9 @@ body { background: var(--clearcoat); }
 
 /* ---------- label world (2026-12-07 redesign) ---------- */
 .app-bar { border-bottom: var(--rule-w) solid var(--ink); }
-.app-bar .wordmark { font-size: 1.5rem; color: var(--lime); }
-.app-bar .btn-ghost { border-color: var(--stock); }
+.app-bar .wordmark { font-size: 1.5rem; color: var(--clay); }
+.app-bar { --ink: var(--ink-light); --btn-fg: var(--ink-dark); }
+.app-bar .btn-ghost { border-color: var(--stock); color: var(--ink-light); }
 .controls { border-bottom: var(--rule-w) solid var(--ink); color: var(--ink-soft); }
 .summary-title, .detail-head h2, .fatal h2 { font-family: var(--font-display); font-weight: 900; text-transform: uppercase; line-height: .95; letter-spacing: 0; }
 .summary-title { font-size: var(--step-2); }
@@ -170,12 +171,12 @@ body { background: var(--clearcoat); }
 .list-pane { border-left-color: var(--ink); border-right-color: var(--ink); }
 .rows li + li { border-top-color: var(--hair); }
 .tab { font-family: var(--font-semi); font-weight: 700; min-height: 40px; }
-.tab[aria-selected="true"] { background: var(--ink); color: var(--lime); }
+.tab[aria-selected="true"] { background: var(--espresso); color: var(--clay-light); }
 .chip { font-family: var(--font-semi); font-weight: 700; }
 .chip-waiting { background: var(--signal-wash); }
 .chip-waiting::before { border-radius: 0; background: var(--signal); }
 .chip-quiet { box-shadow: inset 0 0 0 1.5px var(--signal); }
-.timeline li::before { border-radius: 0; background: var(--lime); }
+.timeline li::before { border-radius: 0; background: var(--clay); }
 .timeline li.tl-owner::before { background: var(--ink); }
 .section-title { font-family: var(--font-semi); text-transform: uppercase; letter-spacing: .05em; font-size: .8rem; }
 .draft { border: 1.5px solid var(--ink); }
@@ -183,6 +184,6 @@ body { background: var(--clearcoat); }
 .outcome { border: 2px solid var(--ink); }
 .seg { font-family: var(--font-semi); font-weight: 700; }
 .seg + .seg { border-left-color: var(--ink); }
-.seg.is-on { background: var(--ink); color: var(--lime); }
+.seg.is-on { background: var(--espresso); color: var(--clay-light); }
 .detail-body { animation-duration: .28s; }
 @media (max-width: 760px) { .seg:nth-child(n+3) { border-top-color: var(--ink); } }
