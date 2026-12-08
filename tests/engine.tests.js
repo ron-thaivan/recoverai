@@ -125,6 +125,39 @@
       var s2 = E.summarize(opps, { "demo-001": { state: "booked", amount: 240, currency: "USD" }, "demo-003": { state: "dismissed" } });
       eq(s2.potential, { USD: 275 }); eq(s2.bookedValue, { USD: 240 }); eq([s2.booked, s2.dismissed], [1, 1]);
     });
+    test("audit: counts what was found and keeps unknown prices out of the total", function () {
+      var a = E.audit(opps, {});
+      eq([a.checked, a.flagged, a.waiting, a.quiet, a.review, a.notFlagged], [14, 7, 3, 4, 2, 5]);
+      eq(a.byStage.chat_price + a.byStage.formal_quote + a.byStage.no_price, 7, "every flagged inquiry has a stage");
+      eq(a.potential, { USD: 1165 }); eq(a.potentialUnknown, 4);
+      eq([a.reviewed, a.open], [0, 7]);
+      eq([a.usefulRate, a.wrongRate], [null, null], "no rates before anything is reviewed");
+    });
+    test("audit: pilot rates use only reviewed, flagged inquiries", function () {
+      var f = opps.filter(function (o) { return o.status === "waiting" || o.status === "quiet"; });
+      var other = opps.filter(function (o) { return o.status === "review"; })[0];
+      var rv = {};
+      rv[f[0].id] = { state: "booked", amount: 240, currency: "USD", copied: true, draft: "edited text" };
+      rv[f[1].id] = { state: "contacted", copied: true, draft: f[1].draft };
+      rv[f[2].id] = { state: "dismissed", reason: "wrong" };
+      rv[f[3].id] = { state: "dismissed", reason: "handled" };
+      rv[f[4].id] = { state: "lost" };
+      rv[f[5].id] = { state: "dismissed" };
+      rv[other.id] = { state: "booked", amount: 999, currency: "USD", copied: true };
+      var a = E.audit(opps, rv);
+      eq([a.reviewed, a.open, a.contacted, a.booked, a.lost], [6, 1, 1, 1, 1]);
+      eq(a.dismissed, { handled: 1, not_lead: 0, wrong: 1, none: 1 });
+      eq([a.useful, a.wrong], [3, 1]);
+      eq([a.usefulRate, a.wrongRate], [0.5, 1 / 6]);
+      eq([a.draftsCopied, a.draftsEdited], [2, 1], "an unchanged draft doesn't count as edited");
+      eq(a.bookedValue, { USD: 240 }, "a booking outside the flagged list is never counted");
+    });
+    test("audit: a booking without an amount is counted but adds no money", function () {
+      var f = opps.filter(function (o) { return o.status === "quiet"; })[0];
+      var rv = {}; rv[f.id] = { state: "booked" };
+      var a = E.audit(opps, rv);
+      eq([a.booked, a.bookedNoAmount], [1, 1]); eq(a.bookedValue, {});
+    });
     test("thresholds are configurable", function () {
       var r = E.run(sample, { asOf: "2026-12-07", quietDays: 7 });
       eq(byId(r.opportunities, "demo-001").status, "recent");

@@ -341,6 +341,48 @@
     return s;
   }
 
+  /* Pilot audit figures, as defined under "Pilot measurement" in the validation plan.
+     Only inquiries flagged to follow up count. Useful: the owner followed up, booked or marked it lost.
+     Wrong: dismissed as not a real lead, or flagged by mistake. "Already handled" and dismissals with
+     no reason are counted but sit in neither rate. Rates are null until something has been reviewed. */
+  var DISMISS_REASONS = ["handled", "not_lead", "wrong"];
+  function audit(opps, reviews) {
+    reviews = reviews || {};
+    var a = { checked: opps.length, flagged: 0, waiting: 0, quiet: 0, review: 0, notFlagged: 0,
+      byStage: { chat_price: 0, formal_quote: 0, no_price: 0 },
+      open: 0, reviewed: 0, contacted: 0, booked: 0, lost: 0,
+      dismissed: { handled: 0, not_lead: 0, wrong: 0, none: 0 },
+      useful: 0, wrong: 0, usefulRate: null, wrongRate: null,
+      draftsCopied: 0, draftsEdited: 0,
+      potential: {}, potentialUnknown: 0, bookedValue: {}, bookedNoAmount: 0 };
+    opps.forEach(function (o) {
+      if (o.status === "review") { a.review++; return; }
+      if (o.status !== "waiting" && o.status !== "quiet") { a.notFlagged++; return; }
+      a.flagged++; a[o.status]++; a.byStage[o.stage.key]++;
+      var rv = reviews[o.id] || {};
+      var st = rv.state || "open";
+      if (st === "open") a.open++;
+      else {
+        a.reviewed++;
+        if (st === "dismissed") a.dismissed[DISMISS_REASONS.indexOf(rv.reason) !== -1 ? rv.reason : "none"]++;
+        else if (st === "contacted" || st === "booked" || st === "lost") a[st]++;
+      }
+      if (st === "open" || st === "contacted") {
+        if (o.value && o.value.currency) a.potential[o.value.currency] = (a.potential[o.value.currency] || 0) + o.value.amount;
+        else a.potentialUnknown++;
+      }
+      if (rv.copied) { a.draftsCopied++; if (rv.draft != null && rv.draft !== o.draft) a.draftsEdited++; }
+      if (st === "booked") {
+        if (rv.amount != null && rv.currency) a.bookedValue[rv.currency] = (a.bookedValue[rv.currency] || 0) + rv.amount;
+        else a.bookedNoAmount++;
+      }
+    });
+    a.useful = a.contacted + a.booked + a.lost;
+    a.wrong = a.dismissed.not_lead + a.dismissed.wrong;
+    if (a.reviewed) { a.usefulRate = a.useful / a.reviewed; a.wrongRate = a.wrong / a.reviewed; }
+    return a;
+  }
+
   function run(csvText, opts) {
     var parsed = parseCSV(csvText);
     var report = validate(parsed, opts);
@@ -352,7 +394,7 @@
   var api = {
     RULES_VERSION: RULES_VERSION, EVENTS: EVENTS, CHANNELS: CHANNELS, CHANNEL_LABELS: CHANNEL_LABELS, DEFAULTS: DEFAULTS,
     parseCSV: parseCSV, parseDate: parseDate, validate: validate, buildOpportunities: buildOpportunities,
-    draftFor: draftFor, summarize: summarize, run: run, fmtMoney: fmtMoney, fmtDate: fmtDate
+    draftFor: draftFor, summarize: summarize, audit: audit, run: run, fmtMoney: fmtMoney, fmtDate: fmtDate
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.RecoverEngine = api;

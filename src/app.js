@@ -58,6 +58,11 @@
     t.addEventListener("click", function () { state.view = t.dataset.view; renderTabs(); renderList(); });
   });
   $("reset-sample").addEventListener("click", loadSample);
+  $("open-report").addEventListener("click", openReport);
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || !document.body.classList.contains("detail-open") || !window.matchMedia("(max-width: 760px)").matches) return;
+    var back = document.querySelector("#detail-body .back"); if (back) { e.preventDefault(); back.click(); }
+  });
   $("use-mine").addEventListener("click", function () { state.selected = null; loadMine(); if (state.adding) openSheet(); });
   $("add-inquiry").addEventListener("click", function () { startAdd(null); });
   $("file-input").addEventListener("change", function (e) {
@@ -295,12 +300,13 @@
     d.appendChild(el("h3", "section-title", "Reply you could send"));
     var ta = el("textarea", "draft"); ta.rows = 5; ta.value = rv.draft != null ? rv.draft : o.draft;
     ta.setAttribute("aria-label", "Reply draft");
+    ta.addEventListener("copy", function () { setReview(o.id, { copied: true }); });
     ta.addEventListener("input", function () { setReview(o.id, { draft: ta.value }); });
     d.appendChild(ta);
     var dr = el("div", "draft-actions");
     var copy = el("button", "btn btn-primary", "Copy reply"); copy.type = "button";
     copy.addEventListener("click", function () {
-      var done = function () { copy.textContent = "Copied"; announce("Reply copied"); setTimeout(function () { copy.textContent = "Copy reply"; }, 1600); };
+      var done = function () { setReview(o.id, { copied: true }); copy.textContent = "Copied"; announce("Reply copied"); setTimeout(function () { copy.textContent = "Copy reply"; }, 1600); };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, function () { ta.select(); announce("Select the text and copy it"); });
       else { ta.select(); try { document.execCommand("copy"); done(); } catch (e) { announce("Select the text and copy it"); } }
     });
@@ -526,6 +532,122 @@
       renderDetail();
       if (!state.selected) document.body.classList.remove("detail-open");
     }
+  }
+
+  /* ---------- audit report: one printable page, built from what is loaded right now ---------- */
+  function pct(n) { return Math.round(n * 100) + "%"; }
+  function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
+
+  function openReport() {
+    renderReport();
+    $("app").hidden = true; $("report").hidden = false;
+    document.body.classList.add("report-open"); document.body.classList.remove("detail-open");
+    window.scrollTo(0, 0);
+    $("report").focus({ preventScroll: true });
+  }
+  function closeReport() {
+    $("report").hidden = true; $("app").hidden = false;
+    document.body.classList.remove("report-open");
+    $("open-report").focus({ preventScroll: true });
+  }
+
+  function renderReport() {
+    var opps = state.result.opportunities;
+    var a = E.audit(opps, state.reviews);
+    var r = $("report"); r.textContent = "";
+    var source = state.source === "sample" ? "Sample shop (not real customers)" : state.source === "mine" ? "Your list" : state.fileName;
+
+    var bar = el("div", "report-actions no-print");
+    var back = el("button", "btn btn-quiet", "Back to the list"); back.type = "button"; back.addEventListener("click", closeReport);
+    var print = el("button", "btn btn-primary", "Print or save as PDF"); print.type = "button"; print.addEventListener("click", function () { window.print(); });
+    bar.appendChild(back); bar.appendChild(print);
+    r.appendChild(bar);
+
+    var sheet = el("article", "report-sheet");
+    var head = el("header", "report-head");
+    head.appendChild(el("p", "report-kicker", "RecoverAI follow-up audit"));
+    var h = el("h1", null, source); h.id = "report-title"; head.appendChild(h);
+    head.appendChild(el("p", "report-meta", "As of " + E.fmtDate(E.parseDate(state.opts.asOf)) + ". Waiting on you after " + plural(state.opts.waitingDays, "day", "days") + "; went quiet after " + plural(state.opts.quietDays, "day", "days") + ". Rules " + E.RULES_VERSION + "."));
+    sheet.appendChild(head);
+
+    /* what it found */
+    var s1 = el("section", "report-sec");
+    s1.appendChild(el("h2", null, "What it found"));
+    var dl = el("dl", "report-figs");
+    function fig(label, value, note) {
+      var d = el("div"); d.appendChild(el("dt", null, label)); d.appendChild(el("dd", "num", String(value)));
+      if (note) d.appendChild(el("dd", "report-fig-note", note));
+      dl.appendChild(d);
+    }
+    fig("Inquiries checked", a.checked);
+    fig("To follow up", a.flagged, a.waiting + " waiting on you, " + a.quiet + " went quiet");
+    fig("Need a check", a.review, "Dates or names to fix first");
+    fig("Not flagged", a.notFlagged, "Booked, closed, too old or too recent");
+    s1.appendChild(dl);
+    if (a.flagged) s1.appendChild(el("p", null, "Of the " + plural(a.flagged, "inquiry", "inquiries") + " to follow up, " + a.byStage.chat_price + " had a price given in a message, " + a.byStage.formal_quote + " a formal quote and " + a.byStage.no_price + " no price yet."));
+    var pot = money(a.potential, "");
+    s1.appendChild(el("p", null, pot
+      ? "Prices sent on inquiries still open: " + pot + "." + (a.potentialUnknown ? " " + plural(a.potentialUnknown, "more has", "more have") + " no price or no currency and " + (a.potentialUnknown === 1 ? "isn’t" : "aren’t") + " counted." : "")
+      : a.flagged ? "None of the open inquiries has a stated price." : "Nothing to follow up."));
+    sheet.appendChild(s1);
+
+    /* the list */
+    var list = opps.filter(flagged).sort(function (x, y) { return y.daysSinceLast - x.daysSinceLast || x.id.localeCompare(y.id); });
+    if (list.length) {
+      var s2 = el("section", "report-sec");
+      s2.appendChild(el("h2", null, "Inquiries to follow up"));
+      var t = el("table", "report-table");
+      var thead = el("thead"), tr = el("tr");
+      var COLS = ["Customer", "Job", "Where", "Quiet for", "Price", "Why it was flagged", "Marked"];
+      COLS.forEach(function (c) { var th = el("th", null, c); th.scope = "col"; tr.appendChild(th); });
+      thead.appendChild(tr); t.appendChild(thead);
+      var tb = el("tbody");
+      list.forEach(function (o) {
+        var row = el("tr"), rv = review(o.id);
+        var known = o.value && o.value.currency;
+        var mark = rv.state === "dismissed" ? "Dismissed" + ({ handled: ", already handled", not_lead: ", not a real lead", wrong: ", flagged by mistake" }[rv.reason] || "")
+          : rv.state === "booked" ? "Booked" + (rv.amount != null && rv.currency ? " " + E.fmtMoney(rv.amount, rv.currency) : "")
+          : REVIEW_TEXT[rv.state] || "Open";
+        [o.customer || "No name given", [o.service, o.vehicle].filter(Boolean).join(", ") || "Not given", E.CHANNEL_LABELS[o.channel] || o.channel || "Not given",
+          plural(o.daysSinceLast, "day", "days"), known ? E.fmtMoney(o.value.amount, o.value.currency) : o.value ? o.value.amount + ", no currency" : "Unknown",
+          o.reason, mark].forEach(function (v, i) { var td = el("td", i === 3 || i === 4 ? "num" : null, v); td.setAttribute("data-label", COLS[i]); row.appendChild(td); });
+        tb.appendChild(row);
+      });
+      t.appendChild(tb);
+      s2.appendChild(t);
+      sheet.appendChild(s2);
+    }
+
+    /* what the owner made of it: the pilot measures */
+    var s3 = el("section", "report-sec");
+    s3.appendChild(el("h2", null, "What the owner marked"));
+    if (!a.reviewed) {
+      s3.appendChild(el("p", null, "Nothing marked yet. In the list, mark each inquiry followed up, booked or lost, or dismiss it with a reason. These figures fill in as you go."));
+    } else {
+      var dl3 = el("dl", "report-figs");
+      var fig3 = function (label, value, note) {
+        var d = el("div"); d.appendChild(el("dt", null, label)); d.appendChild(el("dd", "num", String(value)));
+        if (note) d.appendChild(el("dd", "report-fig-note", note));
+        dl3.appendChild(d);
+      };
+      fig3("Marked", a.reviewed, "Of " + a.flagged + " to follow up; " + a.open + " still open");
+      fig3("Worth following up", pct(a.usefulRate), a.useful + " of " + a.reviewed + ": " + a.contacted + " followed up, " + a.booked + " booked, " + a.lost + " lost");
+      fig3("Flagged wrongly", pct(a.wrongRate), a.wrong + " of " + a.reviewed + ": " + a.dismissed.wrong + " by mistake, " + a.dismissed.not_lead + " not a real lead");
+      fig3("Replies copied", a.draftsCopied, a.draftsCopied ? a.draftsEdited + " edited first" : "None yet");
+      s3.appendChild(dl3);
+      var other = [];
+      if (a.dismissed.handled) other.push(plural(a.dismissed.handled, "was", "were") + " dismissed as already handled");
+      if (a.dismissed.none) other.push(plural(a.dismissed.none, "was", "were") + " dismissed with no reason given");
+      if (other.length) s3.appendChild(el("p", null, "Not in either rate: " + other.join(", and ") + "."));
+      var booked = money(a.bookedValue, "");
+      s3.appendChild(el("p", null, a.booked
+        ? "Booked after a follow-up: " + (booked || "no amount entered") + (booked && a.bookedNoAmount ? ", plus " + plural(a.bookedNoAmount, "booking", "bookings") + " with no amount entered" : "") + ". This is what the owner entered; a booking after a follow-up doesn’t prove the follow-up caused it."
+        : "No bookings marked yet."));
+    }
+    sheet.appendChild(s3);
+
+    sheet.appendChild(el("p", "report-foot", "Made in this browser by the RecoverAI demo from " + (state.source === "sample" ? "sample data" : state.source === "mine" ? "inquiries typed in by hand" : "a file") + ". Nothing was uploaded or sent. Prices are what was quoted, not money received."));
+    r.appendChild(sheet);
   }
 
   function timeOf(raw) {

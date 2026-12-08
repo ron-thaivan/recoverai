@@ -23,8 +23,8 @@ Opening the HTML files straight from disk won't load the sample data, because br
 | Path | What it is |
 |---|---|
 | `index.html`, `assets/site.css`, `assets/site.js` | Landing page, set like a detailing-product label. The hero table runs the real engine on the sample shop; GSAP drives the entrance, heading reveals and the pinned "One price, one week" scene |
-| `demo.html`, `assets/app.css`, `src/app.js` | Demo UI: summary, list, evidence, draft, outcomes. Review state is saved in this browser only. |
-| `src/engine.js` | Pure rules engine: CSV parsing, validation, duplicates, opportunity rules, drafts, totals |
+| `demo.html`, `assets/app.css`, `src/app.js` | Demo UI: summary, list, evidence, draft, outcomes, and a printable audit report (what was found, the inquiries to follow up, and the owner's marks as pilot measures). Review state is saved in this browser only. |
+| `src/engine.js` | Pure rules engine: CSV parsing, validation, duplicates, opportunity rules, drafts, totals, and `audit()` for the report figures |
 | `src/mylist.js` | "My list": inquiries typed into the demo (saved in `localStorage` under `recoverai-mylist-v1`) turned into the same event rows the engine reads. Also builds the downloadable CSV copy. |
 | `data/sample-shop.csv` | Synthetic shop data, including deliberate bad rows and edge cases |
 | `data/template.csv` | Column template for loading your own file |
