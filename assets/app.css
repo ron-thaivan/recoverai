@@ -49,8 +49,8 @@ body { background: var(--stock); }
 .money-booked { color: var(--ok); }
 .money-note { font-size: 13px; color: var(--ink-soft); line-height: 1.45; margin-top: 4px !important; }
 .import-report { margin-top: 28px; font-size: 13px; color: var(--ink-soft); border-top: 1px solid var(--line); padding-top: 12px; }
-.import-report summary { cursor: pointer; font-weight: 500; color: var(--ink-dark); }
-.import-report h3 { font-size: 13px; font-weight: 500; margin: 12px 0 4px; color: var(--ink-dark); font-family: var(--font-ui); }
+.import-report summary { padding-block: 8px; cursor: pointer; font-weight: 500; color: var(--ink-dark); }
+.import-report h2 { font-size: 13px; font-weight: 500; margin: 12px 0 4px; color: var(--ink-dark); font-family: var(--font-ui); }
 .import-report ul { margin: 0; padding-left: 18px; }
 .import-report li { margin: 3px 0; }
 .rules-version { margin-top: 12px; }

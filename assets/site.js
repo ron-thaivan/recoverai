@@ -83,12 +83,19 @@
     if (!mark) return;
     var box = mark.parentElement, cs = getComputedStyle(box);
     var room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    /* the reduced-motion rule gives every property a 1ms transition, which would make this
+       measure the old size; the name never animates its size, so switch transitions off */
+    mark.style.transition = "none";
     mark.style.fontSize = "100px";
     var w = mark.scrollWidth;
     if (w) mark.style.fontSize = Math.min(99.5 * room / w, 460).toFixed(2) + "px";
   }
   fitMark();
+  /* fonts.ready can resolve before the display face has even been requested, so wait for
+     Playfair itself; without this the name stays sized to the fallback font when motion is off */
+  if (document.fonts && document.fonts.load) document.fonts.load('400 100px "Playfair Display"', "RecoverAI").then(fitMark, fitMark);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitMark);
+  window.addEventListener("load", fitMark);
   var fitTimer;
   window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitMark, 120); });
 

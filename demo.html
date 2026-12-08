@@ -6,12 +6,14 @@
 <title>RecoverAI demo</title>
 <meta name="description" content="Try RecoverAI on a sample detailing shop's inquiries. Nothing is sent and nothing leaves your browser.">
 <meta name="theme-color" content="#f2f1ec">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/playfair-display-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/base.css?v=12">
-<link rel="stylesheet" href="assets/app.css?v=12">
+<link rel="stylesheet" href="assets/base.css?v=13">
+<link rel="stylesheet" href="assets/app.css?v=13">
 </head>
 <body>
+<a class="skip" href="#app">Skip to the list</a>
 <header class="app-bar">
   <a class="wordmark" href="index.html"><span class="lamp" aria-hidden="true"></span>RecoverAI</a>
   <p class="app-dataset" id="dataset-label">Sample shop. These are not real customers.</p>
@@ -32,7 +34,7 @@
   <p class="controls-note">Files you load are read in this browser and never uploaded. <a href="data/template.csv" download>Get the file template</a></p>
 </section>
 
-<div class="app" id="app">
+<main class="app" id="app">
   <aside class="summary" aria-label="Summary">
     <h1 class="summary-title">This week</h1>
     <dl class="tallies">
@@ -80,13 +82,13 @@
     </div>
     <div class="detail-body" id="detail-body" hidden></div>
   </section>
-</div>
+</main>
 
 <div class="fatal" id="fatal" hidden role="alert"></div>
 <p class="visually-hidden" aria-live="polite" id="live"></p>
 
 <script src="src/engine.js?v=10"></script>
 <script src="src/mylist.js?v=10"></script>
-<script src="src/app.js?v=13"></script>
+<script src="src/app.js?v=14"></script>
 </body>
 </html>

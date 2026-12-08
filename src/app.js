@@ -149,7 +149,7 @@
     var body = $("import-body"); body.textContent = "";
     function block(title, items, fmt) {
       if (!items.length) return;
-      body.appendChild(el("h3", null, title));
+      body.appendChild(el("h2", null, title));
       var ul = el("ul");
       items.forEach(function (it) { ul.appendChild(el("li", null, fmt(it))); });
       body.appendChild(ul);
