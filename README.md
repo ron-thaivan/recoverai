@@ -31,7 +31,6 @@ Opening the HTML files straight from disk won't load the sample data, because br
 | `tests/` | Browser-run engine tests |
 | `assets/base.css` | Shared tokens: colors, type, buttons (see `DESIGN.md`) |
 | `assets/fonts/` | Self-hosted Playfair Display and Rubik, variable (SIL Open Font License) |
-| `assets/img/` | Title page photograph (stand-in): Harrycapta, CC BY-SA 4.0, via Wikimedia Commons, cropped; credited in the footer. `credits.json` holds the source. |
 | `assets/vendor/` | GSAP 3.15.1, ScrollTrigger, SplitText (GSAP standard no-charge license) |
 | `PRODUCT.md`, `DESIGN.md`, `.impeccable/surfaces/` | Product truth, the design system, and the landing page's direction contract |
 | `serve.py` | Local server with caching turned off |

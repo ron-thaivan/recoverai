@@ -13,7 +13,7 @@
 <link rel="preload" href="assets/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add("js");</script>
 <link rel="stylesheet" href="assets/base.css?v=12">
-<link rel="stylesheet" href="assets/site.css?v=14">
+<link rel="stylesheet" href="assets/site.css?v=16">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -35,11 +35,22 @@
 
   <!-- 0. Title page: the name set full width, like the opening screen of the Squarespace templates -->
   <section class="title" id="top" aria-label="RecoverAI">
-    <img class="title-photo" src="assets/img/photo-f185411642-wide-1440.jpg" srcset="assets/img/photo-f185411642-wide-1440.jpg 1440w, assets/img/photo-f185411642-wide-2400.jpg 2400w" sizes="(max-width: 700px) 300vw, 100vw" width="1440" height="832" alt="A dual-action polisher on glossy black paint, reflected in the finish" fetchpriority="high" decoding="async" data-source="stand-in" data-subject="stand-in">
     <div class="wrap title-inner">
       <div class="title-meta">
         <span>Follow-up for independent auto detailers</span>
         <span>Early access</span>
+      </div>
+      <!-- the graphic: one inquiry across one week, the price answered Monday, then nothing until it is flagged -->
+      <div class="quiet" aria-hidden="true">
+        <div class="quiet-cols"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <ol class="quiet-days"><li data-short="M">Mon</li><li data-short="T">Tue</li><li data-short="W">Wed</li><li data-short="T">Thu</li><li data-short="F">Fri</li><li data-short="S">Sat</li><li data-short="S">Sun</li></ol>
+        <div class="quiet-thread">
+          <p class="q-msg q-in">How much for a full interior?</p>
+          <p class="q-msg q-out">$240. I can do Saturday.</p>
+          <p class="q-seen">Seen 7:12 p.m.</p>
+        </div>
+        <div class="quiet-gap"><span class="q-line"></span></div>
+        <p class="quiet-flag"><span class="q-mark"></span>Went quiet · 6 days</p>
       </div>
       <p class="title-mark" aria-hidden="true">RecoverAI</p>
       <div class="title-foot">
@@ -271,7 +282,6 @@
     <p class="foot-mark">RecoverAI</p>
     <div class="foot-text">
       <p>Made for independent auto detailers. Names and prices on this page are sample data, not real customers.</p>
-      <p class="foot-credit">Title photograph by <a href="https://commons.wikimedia.org/wiki/File:Lucidatura_Veicolo_Auto_Detailing.jpg">Harrycapta</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>, via Wikimedia Commons, cropped.</p>
       <p class="foot-lot num">Rules version <span id="rules-version">2026-12-07.1</span></p>
     </div>
     <a class="btn btn-light" href="demo.html">Open the demo <span class="arrow" aria-hidden="true">→</span></a>
@@ -282,6 +292,6 @@
 <script src="assets/vendor/gsap.min.js"></script>
 <script src="assets/vendor/ScrollTrigger.min.js"></script>
 <script src="assets/vendor/SplitText.min.js"></script>
-<script src="assets/site.js?v=13"></script>
+<script src="assets/site.js?v=16"></script>
 </body>
 </html>

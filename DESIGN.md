@@ -19,7 +19,7 @@ Monochrome, like the template: 86% stone, black text and rules, white panels. On
 | `--signal` / `--signal-ink` | #000000 | Flags, the stamp, focus rings on light grounds (stone rings on black) |
 | `--bad` | #973b2d | Form errors only |
 
-Photography: one stand-in, the title page photograph (`assets/img/photo-f185411642-wide-*.jpg`): Harrycapta, CC BY-SA 4.0, via Wikimedia Commons, cropped below the tool label so no brand reads. Credited in the footer. Replace it with the founder's or a pilot shop's own photograph when one exists.
+Imagery: no photographs. The title page carries a drawn graphic in the page's own ink and rules (the quiet week, below), so nothing on the site is stock and nothing needs a credit. If the founder or a pilot shop supplies a real photograph of their work later, it can sit in the second screen, never in place of the graphic.
 
 ## Type
 
@@ -38,7 +38,7 @@ Square corners (2px on buttons). 1px black rules frame panels and separate secti
 ## Motion
 
 GSAP 3.15 (standard no-charge license), ScrollTrigger and SplitText, vendored in `assets/vendor/`.
-- Title page (first screen, after the Squarespace templates): a full-bleed photograph of a polisher on glossy black paint under a 50% black overlay, with "RecoverAI" in Playfair Display in stone, sized by script to span the full content width, between a small top line and a ruled bottom line with a scroll cue. On load the photo settles from a slight zoom and the letters rise out of masks one by one; as the page scrolls on, the photo and the name move slower than the page.
+- Title page (first screen, after the Squarespace templates): on the stone ground, a small top line, then the quiet-week graphic: seven ruled day columns (Mon to Sun, initials on phones), a Monday exchange (an outlined inbound bubble asking the price, a black reply with the price, "Seen 7:12 p.m."), a dashed line through the silent days and a black "Went quiet · 6 days" flag at Sunday. Below it "RecoverAI" in Playfair Display, sized by script to span the full content width, then a ruled bottom line with one sentence and a scroll cue. On load the columns rule in, the messages arrive in order, the dashed line draws across the week and the flag lands; the letters rise out of masks one by one, and as the page scrolls on the name moves slower than the page.
 - Hero entrance once, when the hero reaches the reader: headline lines rise from masks, copy follows, the facts panel wipes down, rows print in.
 - Section headings: lines rise from masks when they reach the reader (once).
 - Section content: below each heading, paragraphs, list items, cards, FAQ rows and the footer fade up 26px as they reach the reader (once, ScrollTrigger.batch, start "top 90%", 0.9s power3.out, staggered up to 0.09s). Opacity only, so links stay focusable; anything focused or already on screen after a scroll settles shows at once. On phones the week scene fades in step by step instead of pinning.

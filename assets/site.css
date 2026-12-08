@@ -31,7 +31,7 @@ main > section:first-child { border-top: 0; }
 @keyframes redraw { 0% { background-size: 100% 2px; background-position-x: right; } 45% { background-size: 0% 2px; background-position-x: right; } 46% { background-position-x: left; background-size: 0% 2px; } 100% { background-size: 100% 2px; background-position-x: left; } }
 
 /* ---------- dark grounds swap the contextual ink; light panels inside them swap it back ---------- */
-.title, .week, .foot { --ink: var(--ink-light); --ink-soft: var(--ink-soft-light); --btn-fg: var(--ink-dark); --focus: var(--clay-light); color: var(--ink); }
+.week, .foot { --ink: var(--ink-light); --ink-soft: var(--ink-soft-light); --btn-fg: var(--ink-dark); --focus: var(--clay-light); color: var(--ink); }
 .week { --ink-soft: #c4c4c4; }
 .facts, .thread, .warn-box { --ink: var(--ink-dark); --ink-soft: var(--ink-soft-dark); --btn-fg: var(--paper); --focus: var(--signal); color: var(--ink); }
 .front, .week, .price { border-top-color: transparent; }
@@ -39,11 +39,25 @@ main > section:first-child { border-top: 0; }
 
 /* ---------- 0. title page: the name across the full width, after the Squarespace templates' opening screens ---------- */
 main > section.title { padding-block: clamp(20px, 3vw, 40px) clamp(24px, 3.2vw, 44px); border-top-color: transparent; }
-.title { position: relative; overflow: hidden; isolation: isolate; background: #0e0e0e; min-height: calc(100svh - 68px); display: flex; }
-.title-photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 68% 50%; }
-.title::after { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(0, 0, 0, .5); }
-.title-inner { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; row-gap: clamp(20px, 3vw, 36px); }
+.title { background: var(--stock); min-height: calc(100svh - 68px); display: flex; }
+.title-inner { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; row-gap: clamp(20px, 3vw, 36px); }
 .title-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 24px; flex-wrap: wrap; font-size: var(--step--1); color: var(--ink); }
+/* the graphic: seven ruled day columns; Monday holds the exchange, a dotted line crosses the silence, Sunday holds the flag */
+.quiet { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: auto 1fr auto auto; min-height: 220px; font-size: var(--step--1); }
+.quiet-cols { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); pointer-events: none; }
+.quiet-cols i { border-left: 1px solid var(--hair); transform-origin: top; }
+.quiet-cols i:last-child { border-right: 1px solid var(--hair); }
+.quiet-days { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--ink); }
+.quiet-days li { padding: 0 10px 8px; color: var(--ink-soft); }
+.quiet-thread { grid-column: 1 / span 3; grid-row: 2; align-self: start; display: grid; gap: 8px; padding: 18px 10px 0; }
+.q-msg { margin: 0; width: fit-content; max-width: 100%; padding: 9px 12px; font-size: var(--step-0); line-height: 1.35; }
+.q-in { border: 1px solid var(--ink); background: var(--paper); }
+.q-out { justify-self: end; background: var(--ink); color: var(--stock); }
+.q-seen { justify-self: end; margin: 0; color: var(--ink-soft); }
+.quiet-gap { grid-column: 2 / -1; grid-row: 3; position: relative; height: 1px; margin: 22px 0 12px; }
+.q-line { position: absolute; inset: 0; border-top: 1px dashed var(--ink); transform-origin: left; }
+.quiet-flag { grid-column: 5 / -1; grid-row: 4; justify-self: end; transform-origin: 100% 50%; display: inline-flex; align-items: center; gap: 10px; margin: 0 10px 0 0; padding: 8px 12px; background: var(--ink); color: var(--stock); font-weight: 500; }
+.q-mark { width: 9px; height: 9px; background: var(--stock); }
 .title-mark { align-self: end; margin: 0; width: max-content; font-family: var(--font-display); font-weight: 400; font-size: 19vw; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; color: var(--ink); }
 .title-foot { display: flex; justify-content: space-between; align-items: end; gap: 16px 32px; flex-wrap: wrap; padding-top: clamp(16px, 2vw, 24px); border-top: 1px solid var(--ink); }
 .title-line { margin: 0; font-family: var(--font-display); font-size: var(--step-2); line-height: 1.3; max-width: 24ch; text-wrap: balance; }
@@ -227,7 +241,6 @@ main > section.title { padding-block: clamp(20px, 3vw, 40px) clamp(24px, 3.2vw, 
 .foot-mark { grid-column: 1 / span 6; margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(3.4rem, 1.6rem + 5.4vw, 6rem); line-height: .95; letter-spacing: 0; color: var(--clay); }
 .foot-text { grid-column: 7 / span 3; font-size: var(--step--1); color: var(--ink-soft); }
 .foot-text p { margin: 0 0 6px; }
-.foot-credit a { color: inherit; text-underline-offset: 3px; }
 .foot-lot { font-family: var(--font-semi); font-weight: 400; letter-spacing: .04em; }
 .foot .btn { grid-column: 10 / -1; justify-self: end; white-space: nowrap; border-color: var(--paper); }
 
@@ -272,3 +285,12 @@ html { scroll-padding-top: 84px; }
   .msg { max-width: 88%; }
 }
 @media (prefers-reduced-motion: reduce) { .audit { transition: none; } }
+
+/* title graphic on phones: one-letter days, the exchange spans most of the week */
+@media (max-width: 700px) {
+  .quiet-days li { padding: 0 0 8px 6px; font-size: 0; }
+  .quiet-days li::before { content: attr(data-short); font-size: .8rem; }
+  .quiet-thread { grid-column: 1 / span 6; padding-inline: 6px; }
+  .q-msg { font-size: var(--step--1); }
+  .quiet-flag { grid-column: 3 / -1; margin-right: 6px; }
+}

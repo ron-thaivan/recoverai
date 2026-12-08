@@ -260,11 +260,19 @@
       /* as the page scrolls on, the name drifts up a little slower than the page */
       gsap.to(mark, { yPercent: -22, ease: "none", scrollTrigger: { trigger: ".title", start: "top top", end: "bottom top", scrub: true } });
     }
-    /* the photograph settles from a slight zoom on load, then moves slower than the page (it is scaled up so no edge shows) */
-    var photo = document.querySelector(".title-photo");
-    if (photo) {
-      gsap.fromTo(photo, { scale: 1.16 }, { scale: 1.08, duration: 2.2, ease: "power3.out" });
-      gsap.fromTo(photo, { yPercent: 0 }, { yPercent: 7, ease: "none", immediateRender: false, scrollTrigger: { trigger: ".title", start: "top top", end: "bottom top", scrub: true } });
+    /* the week graphic plays once on load: the days rule in, the price is asked and answered,
+       the dotted line runs through the empty days, and Sunday's flag lands */
+    var quiet = document.querySelector(".quiet");
+    if (quiet) {
+      var qq = gsap.utils.selector(quiet);
+      gsap.timeline({ delay: 0.3, defaults: { ease: "power3.out" } })
+        .from(qq(".quiet-cols i"), { scaleY: 0, duration: 0.9, stagger: 0.05, ease: "power2.out" })
+        .from(qq(".quiet-days li"), { autoAlpha: 0, y: 6, duration: 0.5, stagger: 0.05 }, 0.15)
+        .from(qq(".q-in"), { autoAlpha: 0, y: 12, duration: 0.6 }, 0.7)
+        .from(qq(".q-out"), { autoAlpha: 0, y: 12, duration: 0.6 }, 1.1)
+        .from(qq(".q-seen"), { autoAlpha: 0, duration: 0.4 }, 1.45)
+        .from(qq(".q-line"), { scaleX: 0, duration: 1.6, ease: "power1.inOut" }, 1.7)
+        .from(qq(".quiet-flag"), { autoAlpha: 0, scale: 1.3, duration: 0.45, ease: "back.out(2)" }, 3.2);
     }
 
     /* hero entrance, once, when it reaches the reader (the title page now opens the site) */
