@@ -401,6 +401,25 @@
     });
 
     window.ScrollTrigger.refresh();
+
+    /* content above the pinned week changes height after load: the sample table fills in,
+       its first row opens when the hero plays, a reader opens a row, an answer or the audit form.
+       Any of these moves the week down, so its pin would start early and the section would jump
+       up as it locks. Re-measure whenever the page's height actually changes. */
+    var main = document.querySelector("main");
+    if (main && "ResizeObserver" in window) {
+      var lastH = main.offsetHeight, reTimer;
+      new ResizeObserver(function () {
+        clearTimeout(reTimer);
+        reTimer = setTimeout(function () {
+          var h = main.offsetHeight;
+          if (Math.abs(h - lastH) < 2) return;
+          lastH = h;
+          window.ScrollTrigger.refresh();
+          lastH = main.offsetHeight;
+        }, 150);
+      }).observe(main);
+    }
   }
 
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
