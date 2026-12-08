@@ -1,7 +1,7 @@
 /* Demo app. Calm and plain: linen ground, hairline dividers, one accent
    (muted terracotta) reserved for "waiting" / "went quiet" flags. */
 body { background: var(--stock); }
-.app, .app-bar, .controls { --line: var(--hair); --field: #cdbcac; }
+.app, .app-bar, .controls { --line: var(--hair); --field: #bdbdbd; }
 
 /* ---------- bar and settings ---------- */
 .app-bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 12px 28px; flex-wrap: wrap; padding: 14px var(--gutter); background: var(--stock); border-bottom: 1px solid var(--line); }
@@ -18,7 +18,7 @@ body { background: var(--stock); }
 .controls-note a { color: var(--ink-dark); text-underline-offset: 3px; }
 
 /* Buttons are quieter in the tool: hairline border, no lift. */
-.app-bar .btn, .detail .btn { min-height: 40px; border-width: 1px; font-size: .78rem; letter-spacing: .06em; }
+.app-bar .btn, .detail .btn { min-height: 40px; border-width: 1px; font-size: .8rem; letter-spacing: .06em; }
 @media (hover: hover) {
   .app-bar .btn:hover, .detail .btn:hover { transform: none; box-shadow: none; }
   .detail .btn-primary:hover { background: var(--espresso); }
@@ -32,14 +32,14 @@ body { background: var(--stock); }
 /* ---------- summary ---------- */
 .summary { padding: 32px 28px 48px clamp(16px, 2.4vw, 32px); position: sticky; top: 120px; }
 .summary-title { margin: 0 0 20px; font-size: var(--step-2); }
-.summary-title, .detail-head h2, .fatal h2 { font-family: var(--font-display); font-weight: 600; line-height: 1.05; letter-spacing: -0.01em; }
+.summary-title, .detail-head h2, .fatal h2 { font-family: var(--font-display); font-weight: 400; line-height: 1.18; letter-spacing: 0; }
 .tallies { margin: 0; display: grid; }
 .tally { display: flex; justify-content: space-between; align-items: baseline; padding: 11px 0; border-bottom: 1px solid var(--line); }
 .tally dt { display: flex; align-items: center; gap: 10px; color: var(--ink-soft); }
 .tally dt::before { content: ""; width: 8px; height: 8px; background: var(--line); }
 .tally-waiting dt::before { background: var(--signal); }
 .tally-quiet dt::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--signal); }
-.tally dd, .money-value, .row-value { margin: 0; font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.tally dd, .money-value, .row-value { margin: 0; font-family: var(--font-display); font-weight: 400; letter-spacing: 0; font-variant-numeric: lining-nums tabular-nums; }
 .tally dd { font-size: var(--step-1); }
 .money { margin-top: 28px; }
 .money p { margin: 0; }
@@ -62,14 +62,14 @@ body { background: var(--stock); }
 .tab { border: 0; background: transparent; padding: 10px 0 12px; min-height: 40px; cursor: pointer; color: var(--ink-soft); font-weight: 500; font-size: var(--step--1); box-shadow: inset 0 -2px 0 transparent; transition: color .2s var(--ease), box-shadow .2s var(--ease); }
 .tab[aria-selected="true"] { color: var(--ink-dark); box-shadow: inset 0 -2px 0 var(--ink-dark); }
 .tab:hover:not([aria-selected="true"]) { color: var(--ink-dark); }
-.tab-count { color: var(--ink-soft); font-weight: 400; margin-left: 3px; font-variant-numeric: tabular-nums; }
+.tab-count { color: var(--ink-soft); font-weight: 400; margin-left: 3px; font-variant-numeric: lining-nums tabular-nums; }
 .sort { font-size: var(--step--1); color: var(--ink-soft); display: inline-flex; gap: 8px; align-items: center; padding-bottom: 8px; }
 
 .rows { list-style: none; margin: 0; padding: 0; }
 .rows li + li { border-top: 1px solid var(--line); }
 .row { width: 100%; text-align: left; border: 0; background: transparent; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "top value" "job value" "meta meta"; gap: 3px 16px; padding: 18px 14px; color: var(--ink-dark); transition: background-color .2s var(--ease); }
-@media (hover: hover) { .row:hover { background: #fbf8f5; } }
-.row.is-selected { background: #efe6dc; }
+@media (hover: hover) { .row:hover { background: #f7f6f2; } }
+.row.is-selected { background: #e6e4dd; }
 .row-top { grid-area: top; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .row-name { font-weight: 500; font-size: var(--step-0); }
 .row-job { grid-area: job; color: var(--ink-soft); font-size: var(--step--1); }
@@ -101,7 +101,7 @@ body { background: var(--stock); }
 .detail-job { margin: 0; color: var(--ink-soft); }
 .why { font-size: var(--step-1); font-weight: 300; line-height: 1.4; margin: 20px 0 10px; }
 .flag-note { margin: 10px 0; font-size: 14px; color: var(--signal-ink); background: var(--signal-wash); padding: 9px 12px; }
-.section-title { font-family: var(--font-ui); font-size: .74rem; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft); margin: 30px 0 12px; }
+.section-title { font-family: var(--font-ui); font-size: .8rem; font-weight: 500; letter-spacing: .01em; color: var(--ink-soft); margin: 30px 0 12px; }
 
 .timeline { list-style: none; margin: 0; padding: 0 0 0 22px; position: relative; }
 .timeline::before { content: ""; position: absolute; left: 4px; top: 8px; bottom: 10px; width: 1px; background: var(--line); }
@@ -113,7 +113,7 @@ body { background: var(--stock); }
 .tl-line { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
 .tl-line span { color: var(--ink-soft); font-size: 14px; }
 .tl-note { font-size: 15px; margin-top: 3px !important; color: var(--ink-dark); overflow-wrap: anywhere; }
-.tl-ref { font-size: 12px; color: var(--ink-soft); margin-top: 2px !important; }
+.tl-ref { font-size: 13px; color: var(--ink-soft); margin-top: 2px !important; }
 
 .draft { width: 100%; resize: vertical; padding: 14px 16px; border-radius: 2px; border: 1px solid var(--field); background: var(--paper); color: var(--ink-dark); line-height: 1.55; font: inherit; font-size: var(--step-0); }
 .draft:focus { border-color: var(--ink-dark); outline: none; box-shadow: 0 0 0 3px var(--signal-wash); }
@@ -133,19 +133,19 @@ body { background: var(--stock); }
 /* ---------- my list: quick add ---------- */
 .list-tools { display: inline-flex; align-items: center; gap: 16px; padding-bottom: 8px; }
 .list-tools .sort { padding-bottom: 0; }
-.btn-add { min-height: 36px; border-width: 1px; font-size: .74rem; letter-spacing: .06em; padding: 0 1em; }
+.btn-add { min-height: 36px; border-width: 1px; font-size: .8rem; letter-spacing: .06em; padding: 0 1em; }
 @media (hover: hover) { .btn-add:hover { transform: none; box-shadow: none; background: var(--espresso); } }
-.qa-title { font-family: var(--font-display); font-weight: 600; font-size: var(--step-2); line-height: 1.05; letter-spacing: -0.01em; margin: 12px 0 6px; }
+.qa-title { font-family: var(--font-display); font-weight: 400; font-size: var(--step-2); line-height: 1.18; letter-spacing: 0; margin: 12px 0 6px; }
 .qa-lede { margin: 0 0 22px; color: var(--ink-soft); font-size: var(--step--1); }
 .qa-field { display: grid; gap: 7px; margin-bottom: 16px; min-width: 0; }
-.qa-field label { font-size: .72rem; font-weight: 500; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-soft); }
+.qa-field label { font-size: .8rem; font-weight: 500; letter-spacing: .01em; color: var(--ink-soft); }
 .qa-field .opt { text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: .4em; }
 .qa-field input, .qa-field select { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--field); border-radius: 2px; background: var(--paper); color: var(--ink-dark); font: inherit; caret-color: var(--signal); transition: border-color .2s var(--ease), box-shadow .2s var(--ease), opacity .2s var(--ease); }
 .qa-field input:focus, .qa-field select:focus { outline: none; border-color: var(--ink-dark); box-shadow: 0 0 0 3px var(--signal-wash); }
 .qa-field.is-off { opacity: .45; }
 .qa-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 0 14px; }
 .qa-who { border: 0; margin: 4px 0 0; padding: 0; min-width: 0; }
-.qa-who legend { padding: 0; margin-bottom: 8px; font-size: .72rem; font-weight: 500; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-soft); }
+.qa-who legend { padding: 0; margin-bottom: 8px; font-size: .8rem; font-weight: 500; letter-spacing: .01em; color: var(--ink-soft); }
 .qa-who .outcome { margin-bottom: 14px; }
 .outcome.outcome-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .outcome.outcome-2 .seg { border-top: 0; }

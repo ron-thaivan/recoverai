@@ -1,63 +1,47 @@
 /* Shared tokens for the RecoverAI site and demo.
-   World: a detailing-product label set in a warm espresso, walnut and linen palette
-   (after Squarespace Scheduling); muted terracotta only for "went quiet" / "waiting". */
+   After the Squarespace Cimen template: stone #f2f1ec page, black ink, white panels,
+   Playfair Display headings over Rubik text. */
 
-@font-face { font-family: "Barlow Semi Condensed"; font-style: normal; font-weight: 500; font-display: swap;
-  src: url("fonts/barlow-semi-condensed-500-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Barlow Semi Condensed"; font-style: normal; font-weight: 500; font-display: swap;
-  src: url("fonts/barlow-semi-condensed-500-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Barlow Semi Condensed"; font-style: normal; font-weight: 600; font-display: swap;
-  src: url("fonts/barlow-semi-condensed-600-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Barlow Semi Condensed"; font-style: normal; font-weight: 600; font-display: swap;
-  src: url("fonts/barlow-semi-condensed-600-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Barlow Semi Condensed"; font-style: normal; font-weight: 700; font-display: swap;
-  src: url("fonts/barlow-semi-condensed-700-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Barlow Semi Condensed"; font-style: normal; font-weight: 700; font-display: swap;
-  src: url("fonts/barlow-semi-condensed-700-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Barlow"; font-style: normal; font-weight: 400; font-display: swap;
-  src: url("fonts/barlow-400-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Barlow"; font-style: normal; font-weight: 400; font-display: swap;
-  src: url("fonts/barlow-400-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Barlow"; font-style: normal; font-weight: 500; font-display: swap;
-  src: url("fonts/barlow-500-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Barlow"; font-style: normal; font-weight: 500; font-display: swap;
-  src: url("fonts/barlow-500-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Barlow"; font-style: normal; font-weight: 600; font-display: swap;
-  src: url("fonts/barlow-600-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Barlow"; font-style: normal; font-weight: 600; font-display: swap;
-  src: url("fonts/barlow-600-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Playfair Display"; font-style: normal; font-weight: 400 900; font-display: swap;
+  src: url("fonts/playfair-display-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Playfair Display"; font-style: normal; font-weight: 400 900; font-display: swap;
+  src: url("fonts/playfair-display-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Rubik"; font-style: normal; font-weight: 300 900; font-display: swap;
+  src: url("fonts/rubik-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Rubik"; font-style: normal; font-weight: 300 900; font-display: swap;
+  src: url("fonts/rubik-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 
 :root {
-  /* palette after Squarespace Scheduling: espresso grounds, walnut, sand panels,
-     white actions, pine green; muted terracotta (no bright accents) only for "went quiet" / "waiting" */
-  --espresso: #281e19;      /* dark grounds: bar, hero */
-  --espresso-deep: #1a1310; /* footer */
-  --walnut: #724d2f;        /* the week scene */
-  --pine: #1e4c41;          /* price band */
-  --clay: #d4a57f;          /* accent on dark: marks, wordmark */
-  --clay-light: #f0d3b8;    /* outbound bubble, titles on walnut, selection */
-  --clay-wash: #f5e8db;     /* selected rows, draft boxes */
-  --stock: #f6f0ea;         /* linen page ground */
-  --sand: #e9ddd1;          /* quiet panels */
+  /* palette after the Squarespace Cimen template: stone page, black ink, white panels,
+     one black band (the week scene) and a black footer; no accent colour */
+  --espresso: #000000;      /* dark grounds: bar, hero */
+  --espresso-deep: #000000; /* footer */
+  --walnut: #0e0e0e;        /* the week scene */
+  --pine: #f2f1ec;          /* price band */
+  --clay: #f2f1ec;          /* accent on dark: marks, wordmark */
+  --clay-light: #e6e4dd;    /* outbound bubble, titles on walnut, selection */
+  --clay-wash: #ebe9e3;     /* selected rows, draft boxes */
+  --stock: #f2f1ec;         /* linen page ground */
+  --sand: #e6e4dd;          /* quiet panels */
   --paper: #ffffff;
-  --ink-dark: #1f1814;      /* warm near-black text on light grounds */
-  --ink-soft-dark: #5c4d42; /* 7:1 on linen */
-  --ink-light: #f6f0ea;     /* text on dark grounds */
-  --ink-soft-light: #d3c3b4;
+  --ink-dark: #000000;      /* warm near-black text on light grounds */
+  --ink-soft-dark: #5e5e5e; /* 7:1 on linen */
+  --ink-light: #f2f1ec;     /* text on dark grounds */
+  --ink-soft-light: #b3b3b3;
   --ink: var(--ink-dark);   /* contextual: dark sections swap these two */
   --ink-soft: var(--ink-soft-dark);
   --btn-fg: var(--paper);
   --rule: var(--ink);
-  --hair: #d9cbbd;
-  --signal: #a85d3f;        /* muted terracotta: flags and focus rings, 4.3:1 on linen */
-  --signal-wash: #f0e2d7;
-  --signal-ink: #7a3f28;    /* flag text on light grounds */
-  --ok: #1e4c41;
+  --hair: #d4d2cb;
+  --signal: #000000;        /* muted terracotta: flags and focus rings, 4.3:1 on linen */
+  --signal-wash: #e6e4dd;
+  --signal-ink: #000000;    /* flag text on light grounds */
+  --ok: #000000;
   --bad: #973b2d;
 
   /* legacy names used by the demo */
   --midnight: var(--espresso);
-  --midnight-2: #3a2c24;
+  --midnight-2: #1f1f1f;
   --clearcoat: var(--stock);
   --pearl: var(--hair);
   --foam: var(--clay-wash);
@@ -71,8 +55,8 @@
   --green: var(--ok);
   --white: #ffffff;
 
-  --font-display: "Barlow Semi Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
-  --font-semi: "Barlow", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-semi: "Rubik", "Helvetica Neue", Arial, sans-serif;
   --font-ui: var(--font-semi);
   --font-prose: var(--font-ui);
 
@@ -85,7 +69,7 @@
 
   --gutter: clamp(18px, 4vw, 56px);
   --maxw: 1320px;
-  --rule-w: 3px;
+  --rule-w: 1px;
 
   /* motion tokens: strong ease-out for UI, Squarespace-like quart for reveals */
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
@@ -106,10 +90,10 @@ input, textarea { caret-color: var(--signal); }
 
 .num { font-variant-numeric: tabular-nums; }
 
-.wordmark { font-family: var(--font-display); font-weight: 700; font-size: 1.3em; line-height: 1; letter-spacing: -0.01em; text-decoration: none; display: inline-flex; align-items: center; gap: .3em; }
+.wordmark { font-family: var(--font-display); font-weight: 400; font-size: 1.3em; line-height: 1.18; letter-spacing: 0; text-decoration: none; display: inline-flex; align-items: center; gap: .3em; }
 .wordmark .lamp { width: .42em; height: .42em; background: var(--signal); }
 
-.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .55em; min-height: 48px; padding: 0 1.35em; border-radius: 2px; border: var(--rule-w) solid var(--ink); font-family: var(--font-semi); font-weight: 500; font-size: .86rem; letter-spacing: .05em; text-transform: uppercase; text-decoration: none; cursor: pointer;
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .55em; min-height: 48px; padding: 0 1.35em; border-radius: 2px; border: var(--rule-w) solid var(--ink); font-family: var(--font-semi); font-weight: 500; font-size: .98rem; letter-spacing: .01em; text-decoration: none; cursor: pointer;
   transition: transform 160ms var(--ease), box-shadow 200ms var(--ease), background-color 160ms ease, color 160ms ease; }
 .btn:active { transform: scale(0.97); }
 .btn-primary { background: var(--ink); color: var(--btn-fg); }
@@ -129,3 +113,8 @@ input, textarea { caret-color: var(--signal); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 }
+
+/* Cimen type: Playfair's default figures are old-style; prices and counts read as data, so set them lining.
+   Rubik bold is heavier than the template's text, so emphasis stops at 500. */
+.tally dd, .money-value, .row-value, .dir-n, .price-figure .num, .fact-price, .fact-days { font-variant-numeric: lining-nums tabular-nums; }
+strong, b, h3, h4, h5, h6 { font-weight: 500; }

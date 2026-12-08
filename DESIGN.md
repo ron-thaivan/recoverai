@@ -1,55 +1,44 @@
 # RecoverAI design system
 
-World: a detailing-product label in a warm espresso, walnut and linen palette. The page reads like the bottle on a detailer's shelf: a product name, directions for use, a warnings box and fine print. Chosen 2026-12-07 to replace the earlier midnight/serif look, which read as AI-made.
+World: a quiet, editorial page after the Squarespace Cimen template (pinned by the founder 2026-12-08): stone ground, black ink, white panels, a serif headline voice over a plain sans. The product content still reads like a detailing label (directions, a warnings box, fine print), but in Cimen's colours and type. Values were pulled from https://cimen-fluid-demo.squarespace.com/ with designlang and checked against the page's computed styles.
 
-## Color (after Squarespace Scheduling, pinned by the founder 2026-12-07)
+## Color (after Squarespace Cimen, pinned by the founder 2026-12-08)
 
-Warm, earthy grounds with white actions. Dark sections swap the contextual `--ink` / `--ink-soft` to light values; light panels inside them (facts table, thread, warnings box) swap back.
+Monochrome, like the template: 86% stone, black text and rules, white panels. One black band (the week scene) and a black footer; there the contextual `--ink` / `--ink-soft` swap to light values, and light panels inside them (thread, flag card) swap back. No accent colour: "went quiet" is a filled black square, "waiting" an outlined one.
 
 | Token | Value | Job |
 |---|---|---|
-| `--espresso` | #281e19 | Bar and hero ground |
-| `--walnut` | #724d2f | "One price, one week" ground |
-| `--pine` | #1e4c41 | Price band; "booked" green in the demo |
-| `--espresso-deep` | #1a1310 | Footer |
-| `--stock` | #f6f0ea | Linen page ground for light sections |
-| `--paper` | #ffffff | Panels; primary buttons on dark grounds |
-| `--ink-dark` / `--ink-soft-dark` | #1f1814 / #5c4d42 | Text on light grounds |
-| `--ink-light` / `--ink-soft-light` | #f6f0ea / #d3c3b4 | Text on dark grounds |
-| `--clay` / `--clay-light` | #d4a57f / #f0d3b8 | Accents on dark: wordmark, day marker, outbound bubble, selection |
-| `--clay-wash` | #f5e8db | Selected rows, draft boxes |
-| `--signal` / `--signal-ink` | #a85d3f / #7a3f28 | Muted terracotta, only for "went quiet" / "waiting" flags and focus rings on light grounds (clay-light rings on dark). No bright or neon accents anywhere (founder, 2026-12-07). |
+| `--stock` | #f2f1ec | Page ground, bar, hero, price band (Cimen's page colour) |
+| `--paper` | #ffffff | Panels, form, facts table |
+| `--ink-dark` / `--ink-soft-dark` | #000000 / #5e5e5e | Text and rules on stone. Cimen's grey is #767676; darkened to stay AA on stone |
+| `--walnut` | #0e0e0e | "One price, one week" band |
+| `--espresso` / `--espresso-deep` | #000000 | Footer, dark marks |
+| `--ink-light` / `--ink-soft-light` | #f2f1ec / #b3b3b3 | Text on black |
+| `--clay-light` / `--clay-wash` / `--sand` | #e6e4dd / #ebe9e3 / #e6e4dd | Outbound bubble, selected rows, draft boxes |
+| `--hair` | #d4d2cb | Hairlines |
+| `--signal` / `--signal-ink` | #000000 | Flags, the stamp, focus rings on light grounds (stone rings on black) |
+| `--bad` | #973b2d | Form errors only |
 
 ## Type
 
-Two cuts of one family, Barlow (OFL). Both are self-hosted in `assets/fonts/barlow-*.woff2`.
+After Cimen: Playfair Display headings over Rubik text, both OFL variable fonts, self-hosted in `assets/fonts/` (`playfair-display-*`, `rubik-*`).
+- Display (`--font-display`): Playfair Display 400, sentence case, letter-spacing 0, line-height about 1.18. Never bold.
+- Text and UI (`--font-semi`, `--font-ui`): Rubik 400. Emphasis, sub-heads and buttons at 500; nothing heavier.
+- Labels and buttons: sentence case, letter-spacing .01em, at least .8rem (13px). No uppercase tracking (Cimen uses none).
+- Figures: lining and tabular for prices, counts and days (Playfair's default figures are old-style).
 
-On 2026-12-07 the founder asked to replace Host Grotesk because it read as "AI". A light, tightly tracked neo-grotesque is the default look of AI-made landing pages.
-
-Barlow's shapes come from California licence plates and highway signs. It reads like a car-care label rather than a software page.
-
-The pairing follows real trade brands, checked with designlang:
-- Griot's Garage sets Benton Sans Condensed Bold headings over regular Benton Sans.
-- Housecall Pro sets a condensed gothic over a plain sans.
-
-Usage:
-- Display (`--font-display`): Barlow Semi Condensed 600 (700 for the wordmark and the stamp), sentence case.
-  - Line-height 1.0–1.05, letter-spacing -0.01em, max 6rem.
-  - Never use light weights or tight negative tracking.
-- Text and UI (`--font-semi`, `--font-ui`): Barlow 400 for body, 500–600 for emphasis and sub-heads, letter-spacing 0.
-- Labels and buttons: Barlow 500, uppercase, .72–.86rem, letter-spacing .05–.08em.
-- Figures: tabular for prices and day counts.
+History: Host Grotesk (D19) and then Barlow (D24) were tried before; the founder chose this template match on 2026-12-08.
 
 ## Shape and rules
 
-Square corners (2px on buttons). 3px ink rules frame panels and separate sections; 1px ink lines divide rows. Depth only on the facts panel: an offset, soft shadow. No side stripes, no pills, no gradients, no glass.
+Square corners (2px on buttons). 1px black rules frame panels and separate sections, like Cimen's header line. Depth only on the facts panel: a soft shadow. No side stripes, no pills, no gradients, no glass.
 
 ## Motion
 
 GSAP 3.15 (standard no-charge license), ScrollTrigger and SplitText, vendored in `assets/vendor/`.
 - Hero entrance once: headline lines rise from masks, copy follows, the facts panel wipes down, rows print in.
 - Section headings: lines rise from masks when they reach the reader (once).
-- One pinned moment, "One price, one week" (desktop): a day marker scrubs Monday to Sunday, the thread ages, the terracotta stamp lands, the draft and outcome appear.
+- One pinned moment, "One price, one week" (desktop): a day marker scrubs Monday to Sunday, the thread ages, the black stamp lands, the draft and outcome appear.
 - UI: ease-out `cubic-bezier(0.23, 1, 0.32, 1)`, 160–300ms; buttons lift 2px on hover and press to .97.
 - Reduced motion: nothing moves, everything is visible.
 
