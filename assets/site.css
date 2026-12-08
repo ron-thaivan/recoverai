@@ -166,6 +166,8 @@ main > section.title { padding-block: clamp(20px, 3vw, 40px) clamp(24px, 3.2vw, 
 .week.is-pinned .wk-step { position: absolute; inset: 0 0 auto 0; }
 
 /* ---------- 4. directions ---------- */
+/* its own ground and ink, so the scroll fade out of the dark week can turn both (site.js) */
+.directions { background: var(--stock); color: var(--ink); border-top: 0; margin-top: -1px; position: relative; } /* overlaps the week by 1px so no seam of page ground shows between them */
 .dir-list { list-style: none; margin: 0 0 48px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: var(--rule-w) solid var(--ink); }
 .dir-list li { padding: 26px clamp(16px, 2vw, 32px) 8px 0; }
 .dir-list li + li { padding-left: clamp(16px, 2vw, 32px); border-left: 1px solid var(--ink); }

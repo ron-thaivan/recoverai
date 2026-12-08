@@ -352,30 +352,32 @@
       gsap.from(li.querySelector(".dir-n"), { yPercent: 60, autoAlpha: 0, duration: 0.9, ease: EASE, delay: i * 0.08, scrollTrigger: { trigger: ".dir-list", start: "top 82%", once: true } });
     });
 
-    /* into the dark week: the slip section's ground deepens to the week's black and its ink turns
-       light as the week rises, so there is no hard edge between them. Scrubbed, so it runs backwards too.
-       It starts once the slip's top edge has left the screen, so no new edge shows above it. */
-    var slipSec = document.querySelector(".slip"), weekSec = document.querySelector(".week");
-    if (slipSec && weekSec) {
-      var tok = getComputedStyle(document.documentElement);
-      var tv = function (n) { return tok.getPropertyValue(n).trim(); };
-      /* layout position, not the on-screen box, so it holds while ScrollTrigger re-measures */
-      var fadeFrom = function () {
-        var y = 0, n = slipSec;
-        while (n) { y += n.offsetTop; n = n.offsetParent; }
-        return Math.max(y, y + slipSec.offsetHeight - window.innerHeight * 0.8);
-      };
-      gsap.fromTo(slipSec,
-        { backgroundColor: tv("--stock"), "--ink": tv("--ink-dark"), "--ink-soft": tv("--ink-soft-dark") },
-        { backgroundColor: tv("--walnut"), "--ink": tv("--ink-light"), "--ink-soft": "#c4c4c4", ease: "none", immediateRender: false,
-          scrollTrigger: {
-            trigger: slipSec, scrub: true,
-            /* begins when the slip's top edge is off screen (or, on a tall phone stack, when the week
-               is 80% down the screen, whichever is later) and lasts about a third of a screen */
-            start: function () { return fadeFrom(); },
-            end: function () { return fadeFrom() + Math.min(window.innerHeight * 0.34, 320); }
-          } });
+    /* the dark week fades in and out of the page instead of starting and stopping at a hard edge.
+       The section before it darkens to the week's black as the week rises; the section after it
+       arrives as dark as the week and turns back to stone once the week has gone. Each fade is
+       scrubbed (it runs backwards too) and lasts about a third of a screen. The ground changes
+       evenly; the ink flips light/dark quickly in the middle, where the ground is mid-grey and
+       either ink still reads, so text never sits at its own colour for long. */
+    var tok = getComputedStyle(document.documentElement);
+    function tv(n) { return tok.getPropertyValue(n).trim(); }
+    var DARK = { backgroundColor: tv("--walnut"), "--ink": tv("--ink-light"), "--ink-soft": "#c4c4c4", "--btn-fg": tv("--ink-dark"), "--focus": tv("--clay-light") };
+    var LIGHT = { backgroundColor: tv("--stock"), "--ink": tv("--ink-dark"), "--ink-soft": tv("--ink-soft-dark"), "--btn-fg": tv("--paper"), "--focus": tv("--signal") };
+    function pick(o, keys) { var r = {}; keys.forEach(function (k) { r[k] = o[k]; }); return r; }
+    var INKS = ["--ink", "--ink-soft", "--btn-fg", "--focus"];
+    /* layout position, not the on-screen box, so it holds while ScrollTrigger re-measures */
+    function docTop(el) { var y = 0; while (el) { y += el.offsetTop; el = el.offsetParent; } return y; }
+    function groundFade(sec, from, to, startAt) {
+      var span = function () { return Math.min(window.innerHeight * 0.34, 320); };
+      gsap.set(sec, from);
+      gsap.timeline({ scrollTrigger: { trigger: sec, scrub: true, start: startAt, end: function () { return startAt() + span(); } } })
+        .fromTo(sec, pick(from, ["backgroundColor"]), { backgroundColor: to.backgroundColor, ease: "none", duration: 1, immediateRender: false }, 0)
+        .fromTo(sec, pick(from, INKS), Object.assign(pick(to, INKS), { ease: "none", duration: 0.16, immediateRender: false }), 0.42);
     }
+    var slipSec = document.querySelector(".slip"), weekSec = document.querySelector(".week");
+    /* in: starts once the slip's top edge is off screen (or, on a tall phone stack, when the week is 80% down) */
+    if (slipSec && weekSec) groundFade(slipSec, LIGHT, DARK, function () {
+      var y = docTop(slipSec); return Math.max(y, y + slipSec.offsetHeight - window.innerHeight * 0.8);
+    });
 
     /* the pinned week, desktop only */
     var mm = gsap.matchMedia();
@@ -424,6 +426,10 @@
     mm.add("(max-width: 900px), (max-height: 639px)", function () {
       return reveal(gsap.utils.toArray(".week-steps > li, .week .days, .week .thread"));
     });
+
+    /* out: made after the pin so its position counts the pin's length; starts once the week's bottom edge is off screen */
+    var dirSec = document.querySelector(".directions");
+    if (dirSec && weekSec) groundFade(dirSec, DARK, LIGHT, function () { return docTop(dirSec); });
 
     window.ScrollTrigger.refresh();
 
