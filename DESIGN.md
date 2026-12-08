@@ -42,6 +42,7 @@ GSAP 3.15 (standard no-charge license), ScrollTrigger and SplitText, vendored in
 - Hero entrance once, when the hero reaches the reader: headline lines rise from masks, copy follows, the facts panel wipes down, rows print in.
 - Section headings: lines rise from masks when they reach the reader (once).
 - Section content: below each heading, paragraphs, list items, cards, FAQ rows and the footer fade up 26px as they reach the reader (once, ScrollTrigger.batch, start "top 90%", 0.9s power3.out, staggered up to 0.09s). Opacity only, so links stay focusable; anything focused or already on screen after a scroll settles shows at once. On phones the week scene fades in step by step instead of pinning.
+- Into the week: the "Where bookings slip" section fades from the stone ground and black ink to the week's #0e0e0e and light ink as the week rises (scrubbed, so it reverses). It starts once that section's top edge is off screen (or the week is 80% down a phone screen) and lasts about a third of a screen, so the light-to-dark change never shows as an edge. Scroll positions re-measure whenever the page height changes (the sample table opening a row), so the pin never starts early.
 - One pinned moment, "One price, one week" (desktop): a day marker scrubs Monday to Sunday, the thread ages, the black stamp lands, the draft and outcome appear.
 - UI: ease-out `cubic-bezier(0.23, 1, 0.32, 1)`, 160–300ms; buttons lift 2px on hover and press to .97.
 - Reduced motion: nothing moves, everything is visible.

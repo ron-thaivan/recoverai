@@ -114,6 +114,8 @@ main > section.title { padding-block: clamp(20px, 3vw, 40px) clamp(24px, 3.2vw, 
 .facts-foot { margin: 0; padding: 10px 18px 12px; border-top: var(--rule-w) solid var(--ink); font-size: .84rem; color: var(--ink-soft); }
 
 /* ---------- 2. slip ---------- */
+/* its own ground and ink, so the scroll fade into the dark week can turn both (site.js) */
+.slip { background: var(--stock); color: var(--ink); }
 .slip-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(16px, 2vw, 32px); row-gap: 40px; }
 .slip-intro { grid-column: 1 / span 5; }
 .slip-list { grid-column: 7 / -1; list-style: none; margin: 0; padding: 0; border-top: var(--rule-w) solid var(--ink); }
