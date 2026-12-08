@@ -260,6 +260,12 @@
       /* as the page scrolls on, the name drifts up a little slower than the page */
       gsap.to(mark, { yPercent: -22, ease: "none", scrollTrigger: { trigger: ".title", start: "top top", end: "bottom top", scrub: true } });
     }
+    /* the photograph settles from a slight zoom on load, then moves slower than the page (it is scaled up so no edge shows) */
+    var photo = document.querySelector(".title-photo");
+    if (photo) {
+      gsap.fromTo(photo, { scale: 1.16 }, { scale: 1.08, duration: 2.2, ease: "power3.out" });
+      gsap.fromTo(photo, { yPercent: 0 }, { yPercent: 7, ease: "none", immediateRender: false, scrollTrigger: { trigger: ".title", start: "top top", end: "bottom top", scrub: true } });
+    }
 
     /* hero entrance, once, when it reaches the reader (the title page now opens the site) */
     var h1 = document.querySelector(".front-title");
