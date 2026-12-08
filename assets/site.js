@@ -1,6 +1,6 @@
 /* Landing page behavior.
    - The "Flagged this week" table is produced live by the rules engine from the sample shop.
-   - Motion (GSAP + ScrollTrigger + SplitText): one hero entrance, heading line reveals,
+   - Motion (GSAP + ScrollTrigger + SplitText): one hero entrance, heading line reveals, section content fading up on scroll,
      and one pinned moment ("One price, one week"). Everything rests under reduced motion. */
 (function () {
   "use strict";
@@ -260,6 +260,51 @@
       gsap.from(s.lines, { yPercent: 108, duration: 0.95, ease: EASE, stagger: 0.08, scrollTrigger: { trigger: node, start: "top 86%", once: true } });
     });
 
+    /* the rest of each section fades up as it reaches the reader, once.
+       Opacity only (never visibility), so links and buttons stay focusable before they appear. */
+    var REVEAL = [
+      ".slip-intro .prose", ".slip-list li",
+      ".dir-list li > :not(.dir-n)",
+      ".warn-list > div",
+      ".price-figure", ".barcode", ".price-body > .prose", ".price-actions",
+      ".faq-list > details",
+      ".foot-grid > *"
+    ].join(", ");
+    var pending = new Set(); // registered here and not shown yet
+    function show(nodes, opts) {
+      nodes.forEach(function (n) { pending.delete(n); });
+      gsap.to(nodes, Object.assign({ opacity: 1, y: 0, duration: 0.9, ease: "power3.out", overwrite: true }, opts));
+    }
+    function reveal(targets) {
+      if (!targets.length) return function () {};
+      targets.forEach(function (n) { pending.add(n); });
+      gsap.set(targets, { opacity: 0, y: 26 });
+      window.ScrollTrigger.batch(targets, {
+        start: "top 90%",
+        once: true,
+        interval: 0.08,
+        onEnter: function (batch) {
+          /* a long jump fires many at once: ones already scrolled past just appear, the rest stagger */
+          var past = batch.filter(function (n) { return n.getBoundingClientRect().bottom < 0; });
+          var inView = batch.filter(function (n) { return past.indexOf(n) < 0; });
+          if (past.length) show(past, { duration: 0.01 });
+          if (inView.length) show(inView, { stagger: Math.min(0.09, 0.6 / inView.length) });
+        }
+      });
+      return function () { targets.forEach(function (n) { pending.delete(n); }); };
+    }
+    reveal(gsap.utils.toArray(REVEAL));
+    /* safety net: after any scroll settles, nothing at or above the fold stays hidden */
+    window.ScrollTrigger.addEventListener("scrollEnd", function () {
+      var late = [];
+      pending.forEach(function (n) { if (n.getBoundingClientRect().top < window.innerHeight && !gsap.isTweening(n)) late.push(n); });
+      if (late.length) show(late, { duration: 0.6, stagger: 0.06 });
+    });
+    /* keyboard users: anything that takes focus before its turn shows at once */
+    document.addEventListener("focusin", function (e) {
+      pending.forEach(function (n) { if (n.contains(e.target)) show([n], { duration: 0.2 }); });
+    });
+
     /* the big direction numbers print in with their row */
     gsap.utils.toArray(".dir-list li").forEach(function (li, i) {
       gsap.from(li.querySelector(".dir-n"), { yPercent: 60, autoAlpha: 0, duration: 0.9, ease: EASE, delay: i * 0.08, scrollTrigger: { trigger: ".dir-list", start: "top 82%", once: true } });
@@ -307,6 +352,10 @@
        .to({}, { duration: 0.6 }, 4.6);
 
       return function () { week.classList.remove("is-pinned"); };
+    });
+    /* phones and short screens: the week is a plain stack, so it fades in like the rest */
+    mm.add("(max-width: 900px), (max-height: 639px)", function () {
+      return reveal(gsap.utils.toArray(".week-steps > li, .week .days, .week .thread"));
     });
 
     window.ScrollTrigger.refresh();

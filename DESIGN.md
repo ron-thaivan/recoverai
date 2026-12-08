@@ -38,6 +38,7 @@ Square corners (2px on buttons). 1px black rules frame panels and separate secti
 GSAP 3.15 (standard no-charge license), ScrollTrigger and SplitText, vendored in `assets/vendor/`.
 - Hero entrance once: headline lines rise from masks, copy follows, the facts panel wipes down, rows print in.
 - Section headings: lines rise from masks when they reach the reader (once).
+- Section content: below each heading, paragraphs, list items, cards, FAQ rows and the footer fade up 26px as they reach the reader (once, ScrollTrigger.batch, start "top 90%", 0.9s power3.out, staggered up to 0.09s). Opacity only, so links stay focusable; anything focused or already on screen after a scroll settles shows at once. On phones the week scene fades in step by step instead of pinning.
 - One pinned moment, "One price, one week" (desktop): a day marker scrubs Monday to Sunday, the thread ages, the black stamp lands, the draft and outcome appear.
 - UI: ease-out `cubic-bezier(0.23, 1, 0.32, 1)`, 160–300ms; buttons lift 2px on hover and press to .97.
 - Reduced motion: nothing moves, everything is visible.
