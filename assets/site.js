@@ -1,6 +1,6 @@
 /* Landing page behavior.
    - The "Flagged this week" table is produced live by the rules engine from the sample shop.
-   - Motion (GSAP + ScrollTrigger + SplitText): one hero entrance, heading line reveals, section content fading up on scroll,
+   - Motion (GSAP + ScrollTrigger + SplitText): a title page whose name rises in on load, one hero entrance on arrival, heading line reveals, section content fading up on scroll,
      and one pinned moment ("One price, one week"). Everything rests under reduced motion. */
 (function () {
   "use strict";
@@ -76,6 +76,21 @@
   })();
 
   if (E && $("rules-version")) $("rules-version").textContent = E.RULES_VERSION;
+
+  /* ---------- title page: the name is sized to span the full content width exactly ---------- */
+  var mark = document.querySelector(".title-mark");
+  function fitMark() {
+    if (!mark) return;
+    var box = mark.parentElement, cs = getComputedStyle(box);
+    var room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    mark.style.fontSize = "100px";
+    var w = mark.scrollWidth;
+    if (w) mark.style.fontSize = Math.min(99.5 * room / w, 460).toFixed(2) + "px";
+  }
+  fitMark();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitMark);
+  var fitTimer;
+  window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitMark, 120); });
 
   /* ---------- bar: gains a hairline once you scroll past the hero ---------- */
   var bar = $("bar");
@@ -233,13 +248,26 @@
   }
 
   function start() {
-    /* hero entrance, once */
+    /* title page entrance, once on load: the letters rise out of a mask, the lines above and below follow */
+    if (mark) {
+      fitMark();
+      gsap.set(mark, { visibility: "visible" });
+      var markSplit = window.SplitText.create(mark, { type: "chars", mask: "chars" });
+      fitMark(); // the char masks change the measured width
+      gsap.timeline({ defaults: { ease: EASE } })
+        .from(markSplit.chars, { yPercent: 105, duration: 1.2, stagger: 0.045 })
+        .from(".title-meta > *, .title-line, .title-cue", { y: 14, autoAlpha: 0, duration: 0.8, stagger: 0.08 }, 0.45);
+      /* as the page scrolls on, the name drifts up a little slower than the page */
+      gsap.to(mark, { yPercent: -22, ease: "none", scrollTrigger: { trigger: ".title", start: "top top", end: "bottom top", scrub: true } });
+    }
+
+    /* hero entrance, once, when it reaches the reader (the title page now opens the site) */
     var h1 = document.querySelector(".front-title");
     var copy = document.querySelector(".front-copy");
     var facts = document.querySelector(".facts");
     gsap.set([h1, copy, facts], { visibility: "visible" });
     var heroSplit = splitLines(h1);
-    var tl = gsap.timeline({ defaults: { ease: EASE } });
+    var tl = gsap.timeline({ defaults: { ease: EASE }, scrollTrigger: { trigger: ".front", start: "top 72%", once: true } });
     tl.from(heroSplit.lines, { yPercent: 108, duration: 1.05, stagger: 0.09 })
       .from(copy, { y: 18, autoAlpha: 0, duration: 0.8 }, 0.35)
       .fromTo(facts, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 0.9, ease: "power4.out", clearProps: "clipPath" }, 0.45);
@@ -249,7 +277,7 @@
       if (rows && rows.length) {
         tl.call(function () {
           var touched = rows.some(function (r) { return r.btn.getAttribute("aria-expanded") === "true"; });
-          if (!touched && window.scrollY < 40) toggleRow(rows, 0, true);
+          if (!touched) toggleRow(rows, 0, true);
         }, null, "+=0.5");
       }
     });

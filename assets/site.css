@@ -37,6 +37,19 @@ main > section:first-child { border-top: 0; }
 .front, .week, .price { border-top-color: transparent; }
 .front + section, .week + section, .price + section { border-top-color: transparent; }
 
+/* ---------- 0. title page: the name across the full width, after the Squarespace templates' opening screens ---------- */
+main > section.title { padding-block: clamp(20px, 3vw, 40px) clamp(24px, 3.2vw, 44px); border-top-color: transparent; }
+.title { min-height: calc(100svh - 68px); display: flex; }
+.title-inner { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; row-gap: clamp(20px, 3vw, 36px); }
+.title-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 24px; flex-wrap: wrap; font-size: var(--step--1); color: var(--ink-soft); }
+.title-mark { align-self: end; margin: 0; width: max-content; font-family: var(--font-display); font-weight: 400; font-size: 19vw; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; color: var(--ink); }
+.title-foot { display: flex; justify-content: space-between; align-items: end; gap: 16px 32px; flex-wrap: wrap; padding-top: clamp(16px, 2vw, 24px); border-top: 1px solid var(--ink); }
+.title-line { margin: 0; font-family: var(--font-display); font-size: var(--step-2); line-height: 1.3; max-width: 24ch; text-wrap: balance; }
+.title-cue { display: inline-flex; align-items: center; gap: .5em; padding: 12px 0; font-weight: 500; text-decoration: none; }
+.title-arrow { display: inline-block; transition: transform 300ms var(--ease); }
+@media (hover: hover) { .title-cue:hover .title-arrow { transform: translateY(4px); } }
+.title + .front { border-top-color: var(--ink); }
+
 /* ---------- 1. front ---------- */
 .front { background: var(--stock); padding-block: clamp(28px, 5vw, 64px) clamp(56px, 7vw, 96px); min-height: calc(100svh - 68px); display: flex; align-items: flex-start; }
 .front-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(16px, 2vw, 32px); row-gap: clamp(28px, 4vw, 52px); align-items: start; }
@@ -221,8 +234,8 @@ html { scroll-padding-top: 84px; }
 .split-line { padding-bottom: .08em; }
 .fact-more-link { padding: 4px 18px 6px; }
 /* hide the hero until the entrance runs; a timed fallback shows it if the script never does */
-.js .front-title, .js .front-copy, .js .facts { visibility: hidden; animation: show-anyway 0s 2.5s forwards; }
-.js.motion-off .front-title, .js.motion-off .front-copy, .js.motion-off .facts { visibility: visible; animation: none; }
+.js .title-mark, .js .front-title, .js .front-copy, .js .facts { visibility: hidden; animation: show-anyway 0s 2.5s forwards; }
+.js.motion-off .title-mark, .js.motion-off .front-title, .js.motion-off .front-copy, .js.motion-off .facts { visibility: visible; animation: none; }
 @keyframes show-anyway { to { visibility: visible; } }
 
 /* ---------- responsive ---------- */
