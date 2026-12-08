@@ -32,14 +32,14 @@ body { background: var(--stock); }
 /* ---------- summary ---------- */
 .summary { padding: 32px 28px 48px clamp(16px, 2.4vw, 32px); position: sticky; top: 120px; }
 .summary-title { margin: 0 0 20px; font-size: var(--step-2); }
-.summary-title, .detail-head h2, .fatal h2 { font-family: var(--font-display); font-weight: 300; line-height: 1.05; letter-spacing: -0.04em; }
+.summary-title, .detail-head h2, .fatal h2 { font-family: var(--font-display); font-weight: 600; line-height: 1.05; letter-spacing: -0.01em; }
 .tallies { margin: 0; display: grid; }
 .tally { display: flex; justify-content: space-between; align-items: baseline; padding: 11px 0; border-bottom: 1px solid var(--line); }
 .tally dt { display: flex; align-items: center; gap: 10px; color: var(--ink-soft); }
 .tally dt::before { content: ""; width: 8px; height: 8px; background: var(--line); }
 .tally-waiting dt::before { background: var(--signal); }
 .tally-quiet dt::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--signal); }
-.tally dd, .money-value, .row-value { margin: 0; font-family: var(--font-display); font-weight: 300; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.tally dd, .money-value, .row-value { margin: 0; font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 .tally dd { font-size: var(--step-1); }
 .money { margin-top: 28px; }
 .money p { margin: 0; }
@@ -135,7 +135,7 @@ body { background: var(--stock); }
 .list-tools .sort { padding-bottom: 0; }
 .btn-add { min-height: 36px; border-width: 1px; font-size: .74rem; letter-spacing: .06em; padding: 0 1em; }
 @media (hover: hover) { .btn-add:hover { transform: none; box-shadow: none; background: var(--espresso); } }
-.qa-title { font-family: var(--font-display); font-weight: 300; font-size: var(--step-2); line-height: 1.05; letter-spacing: -0.04em; margin: 12px 0 6px; }
+.qa-title { font-family: var(--font-display); font-weight: 600; font-size: var(--step-2); line-height: 1.05; letter-spacing: -0.01em; margin: 12px 0 6px; }
 .qa-lede { margin: 0 0 22px; color: var(--ink-soft); font-size: var(--step--1); }
 .qa-field { display: grid; gap: 7px; margin-bottom: 16px; min-width: 0; }
 .qa-field label { font-size: .72rem; font-weight: 500; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-soft); }

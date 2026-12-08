@@ -22,10 +22,23 @@ Warm, earthy grounds with white actions. Dark sections swap the contextual `--in
 
 ## Type
 
-One family, after the Squarespace portfolio page (pinned by the founder 2026-12-07). Squarespace uses Clarkson, which is proprietary; Host Grotesk (OFL, variable 300–800) is the free near-match, self-hosted in `assets/fonts/host-grotesk-latin(-ext).woff2`.
-- Display: weight 300, sentence case, line-height 1.02, letter-spacing about -0.045em to -0.05em, max 6rem.
-- Labels and buttons: weight 500, uppercase, .72–.86rem, letter-spacing .05–.08em.
-- Text: 400–500. Wordmark 600, tracking -0.04em. Tabular figures for prices and day counts.
+Two cuts of one family, Barlow (OFL). Both are self-hosted in `assets/fonts/barlow-*.woff2`.
+
+On 2026-12-07 the founder asked to replace Host Grotesk because it read as "AI". A light, tightly tracked neo-grotesque is the default look of AI-made landing pages.
+
+Barlow's shapes come from California licence plates and highway signs. It reads like a car-care label rather than a software page.
+
+The pairing follows real trade brands, checked with designlang:
+- Griot's Garage sets Benton Sans Condensed Bold headings over regular Benton Sans.
+- Housecall Pro sets a condensed gothic over a plain sans.
+
+Usage:
+- Display (`--font-display`): Barlow Semi Condensed 600 (700 for the wordmark and the stamp), sentence case.
+  - Line-height 1.0–1.05, letter-spacing -0.01em, max 6rem.
+  - Never use light weights or tight negative tracking.
+- Text and UI (`--font-semi`, `--font-ui`): Barlow 400 for body, 500–600 for emphasis and sub-heads, letter-spacing 0.
+- Labels and buttons: Barlow 500, uppercase, .72–.86rem, letter-spacing .05–.08em.
+- Figures: tabular for prices and day counts.
 
 ## Shape and rules
 
