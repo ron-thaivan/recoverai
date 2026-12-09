@@ -205,6 +205,28 @@
     }
     function statusOf(e) { var r = E.run(ML.toCSV([e]), OPTS); eq(r.report.invalid.length, 0, "no invalid rows"); return r.opportunities[0]; }
 
+    test("reminder: a calendar event at 9:00 one week later, across month and year ends", function () {
+      eq(ML.addDays("2026-12-09", 7), "2026-12-16");
+      eq(ML.addDays("2026-12-28", 7), "2027-01-04");
+      eq(ML.addDays("2028-02-25", 7), "2028-03-03", "leap year");
+      var url = "https://ron-thaivan.github.io/recoverai/demo.html?start=mine";
+      var ics = ML.reminderICS("2026-12-28", url, new Date("2026-12-28T15:04:05Z"));
+      var lines = ics.split("\r\n");
+      eq(lines[0], "BEGIN:VCALENDAR"); eq(lines[lines.length - 1], "", "ends with a line break");
+      eq(lines.indexOf("DTSTART:20270104T090000") !== -1, true, "starts at 9:00 local time a week later");
+      eq(lines.indexOf("DTSTAMP:20261228T150405Z") !== -1, true);
+      eq(lines.indexOf("TRIGGER:PT0S") !== -1, true, "alerts at the event time");
+      eq(/[^\r]\n/.test(ics), false, "every line ends with CRLF");
+      eq(lines.every(function (l) { return l.length <= 75; }), true, "long lines are folded");
+      eq(ics.replace(/\r\n /g, "").indexOf("URL:" + url) !== -1, true, "unfolded, it links back to the list");
+      eq(ics.replace(/\r\n /g, "").indexOf("follow-up booked or lost") !== -1, true);
+    });
+    test("reminder: text commas and semicolons are escaped", function () {
+      var ics = ML.reminderICS("2026-12-09", "https://x.test/a,b;c");
+      eq(ics.indexOf("URL:https://x.test/a,b;c") !== -1, true, "the URL property keeps its characters");
+      eq(ics.replace(/\r\n /g, "").indexOf("audit report: https://x.test/a\\,b\\;c") !== -1, true, "inside text they are escaped");
+    });
+
     test("my list: a price with no answer goes quiet", function () {
       var o = statusOf(entry({ price: 240, priceOn: "2026-12-02", lastFrom: "me", lastOn: "2026-12-02" }));
       eq(o.status, "quiet"); eq(o.value.amount, 240); eq(o.value.currency, "USD");

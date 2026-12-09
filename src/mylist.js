@@ -78,7 +78,35 @@
     return lines.join("\n") + "\n";
   }
 
-  var api = { HEADER: HEADER, localToday: localToday, newId: newId, check: check, toRows: toRows, toCSV: toCSV };
+  /* A calendar file (.ics) for a reminder 7 days after "today", at 9:00 in the owner's own time zone
+     (a floating time, so it doesn't shift when they travel). It holds no customer data. */
+  function addDays(iso, n) {
+    var p = iso.split("-").map(Number);
+    return new Date(Date.UTC(p[0], p[1] - 1, p[2] + n)).toISOString().slice(0, 10);
+  }
+  function icsText(v) { return String(v).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
+  function icsFold(line) {
+    var out = [];
+    while (line.length > 74) { out.push(line.slice(0, 74)); line = " " + line.slice(74); }
+    out.push(line);
+    return out.join("\r\n");
+  }
+  function reminderICS(today, url, now) {
+    var day = addDays(today, 7).replace(/-/g, "");
+    var stamp = (now || new Date()).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    var title = "RecoverAI: mark what happened";
+    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//RecoverAI//Demo//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+      "BEGIN:VEVENT", "UID:" + day + "-" + newId() + "@recoverai", "DTSTAMP:" + stamp,
+      "DTSTART:" + day + "T090000", "DTEND:" + day + "T091500",
+      "SUMMARY:" + icsText(title),
+      "DESCRIPTION:" + icsText("Open your RecoverAI list and mark each follow-up booked or lost. Then send the figures from the audit report: " + url),
+      "URL:" + url,
+      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsText(title), "TRIGGER:PT0S", "END:VALARM",
+      "END:VEVENT", "END:VCALENDAR"];
+    return lines.map(icsFold).join("\r\n") + "\r\n";
+  }
+
+  var api = { HEADER: HEADER, localToday: localToday, newId: newId, check: check, toRows: toRows, toCSV: toCSV, addDays: addDays, reminderICS: reminderICS };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.RecoverMyList = api;
 })(typeof window !== "undefined" ? window : this);

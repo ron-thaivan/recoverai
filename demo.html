@@ -7,10 +7,15 @@
 <meta name="description" content="Try RecoverAI on a sample detailing shop's inquiries. Nothing is sent and nothing leaves your browser.">
 <meta name="theme-color" content="#f2f1ec">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="RecoverAI">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preload" href="assets/fonts/playfair-display-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/base.css?v=13">
-<link rel="stylesheet" href="assets/app.css?v=15">
+<link rel="stylesheet" href="assets/app.css?v=17">
 </head>
 <body>
 <a class="skip" href="#app">Skip to the list</a>
@@ -51,6 +56,13 @@
       <p class="money-note">From what you mark. A booking after a follow-up isn’t proof the follow-up caused it.</p>
     </div>
     <button class="btn btn-ghost btn-report" id="open-report" type="button">Audit report</button>
+    <div class="keep" id="keep" hidden>
+      <h2 class="keep-title">Keep your list</h2>
+      <p class="keep-tip" id="keep-ios" hidden>On iPhone, keep your list on your Home Screen: in Safari, tap Share, then Add to Home Screen, and open RecoverAI from the icon. Safari may clear a site’s saved data if you don’t open it for 7 days, and a list started in Safari doesn’t carry over to the Home Screen app.</p>
+      <button class="btn btn-quiet" id="keep-install" type="button" hidden>Add to Home Screen</button>
+      <button class="btn btn-quiet" id="keep-remind" type="button">Remind me in a week</button>
+      <p class="keep-note" id="keep-note"></p>
+    </div>
     <details class="import-report" id="import-report">
       <summary id="import-summary">Import details</summary>
       <div id="import-body"></div>
@@ -91,7 +103,7 @@
 <p class="visually-hidden" aria-live="polite" id="live"></p>
 
 <script src="src/engine.js?v=14"></script>
-<script src="src/mylist.js?v=10"></script>
-<script src="src/app.js?v=21"></script>
+<script src="src/mylist.js?v=11"></script>
+<script src="src/app.js?v=22"></script>
 </body>
 </html>

@@ -104,6 +104,7 @@
     $("use-mine").hidden = state.source === "mine";
     $("add-inquiry").hidden = state.source !== "mine";
     if (state.selected && !findOpp(state.selected)) state.selected = null;
+    renderKeep();
     renderAll();
   }
 
@@ -444,8 +445,12 @@
   function renderAddForm() {
     var today = ML.localToday();
     var editing = state.editing ? state.entries.filter(function (x) { return x.id === state.editing; })[0] : null;
-    var e = editing || { name: "", channel: "instagram", job: "", askedOn: today, price: "", priceOn: today, lastFrom: "them", lastOn: today };
+    /* a new entry starts from the last one's channel and date: owners type a batch in from one inbox at a time */
+    var last = state.lastAdd || {};
+    var askedDefault = last.askedOn && last.askedOn <= today ? last.askedOn : today;
+    var e = editing || { name: "", channel: last.channel || "instagram", job: "", askedOn: askedDefault, price: "", priceOn: askedDefault, lastFrom: "them", lastOn: today };
     var lastTouched = !!editing;
+    var addAgain = false;
 
     $("detail-empty").hidden = true;
     var d = $("detail-body"); d.hidden = false; d.textContent = "";
@@ -455,7 +460,10 @@
 
     var form = el("form", "qa"); form.noValidate = true;
     form.appendChild(el("h2", "qa-title", editing ? "Edit inquiry" : "Add an inquiry"));
+    if (!editing && state.justAdded) form.appendChild(el("p", "qa-added", "Added " + state.justAdded + ". " + plural(state.entries.length, "inquiry", "inquiries") + " in your list."));
+    state.justAdded = null;
     form.appendChild(el("p", "qa-lede", "Who asked, where, and any price you sent. Saved only in this browser."));
+    if (!editing && !state.entries.length && iosSafariTab()) form.appendChild(el("p", "qa-tip", "On iPhone? Add RecoverAI to your Home Screen first (in Safari, tap Share, then Add to Home Screen) and start your list from the icon. A list started in Safari stays in Safari."));
 
     var name = input("qa-name", "text", e.name); name.autocomplete = "off"; name.maxLength = 80; name.required = true;
     form.appendChild(field("Customer name", name));
@@ -517,11 +525,17 @@
     var cancelBtn = el("button", "btn btn-quiet", "Cancel"); cancelBtn.type = "button";
     cancelBtn.addEventListener("click", cancel);
     actions.appendChild(save);
+    if (!editing) {
+      var again = el("button", "btn btn-quiet", "Add and start another"); again.type = "button";
+      again.addEventListener("click", function () { addAgain = true; if (form.requestSubmit) form.requestSubmit(); else save.click(); });
+      actions.appendChild(again);
+    }
     if (state.entries.length || editing) actions.appendChild(cancelBtn);
     form.appendChild(actions);
 
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
+      var keepGoing = addAgain && !editing; addAgain = false;
       var next = {
         id: editing ? editing.id : ML.newId(),
         name: name.value.trim(), channel: ch.value, job: job.value.trim(), askedOn: asked.value,
@@ -537,6 +551,14 @@
       }
       if (editing) Object.assign(editing, next); else state.entries.push(next);
       var saved = saveEntries();
+      if (saved) keepStorage();
+      if (!editing) state.lastAdd = { channel: next.channel, askedOn: next.askedOn };
+      if (keepGoing) {
+        state.justAdded = next.name; state.adding = true; state.editing = null;
+        reloadMine(null);
+        announce(saved ? "Added " + next.name + ". Add the next one." : "Added, but this browser won’t keep it after you close the page");
+        return;
+      }
       state.adding = false; state.editing = null;
       reloadMine("q-" + next.id);
       announce(saved ? (editing ? "Saved" : "Added to your list") : "Added, but this browser won’t keep it after you close the page");
@@ -681,7 +703,16 @@
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(shareText).then(ok, manual);
       else manual();
     });
-    s4.appendChild(copyFig);
+    var shareActions = el("div", "report-share-actions");
+    shareActions.appendChild(copyFig);
+    if (state.source === "mine") {
+      var remNote = el("p", "report-share-note");
+      var rem = el("button", "btn btn-quiet", "Remind me in a week"); rem.type = "button";
+      rem.addEventListener("click", function () { downloadReminder(remNote); });
+      shareActions.appendChild(rem);
+      s4.appendChild(shareActions);
+      s4.appendChild(remNote);
+    } else s4.appendChild(shareActions);
     sheet.appendChild(s4);
 
     sheet.appendChild(el("p", "report-foot", "Made in this browser by the RecoverAI demo from " + (state.source === "sample" ? "sample data" : state.source === "mine" ? "inquiries typed in by hand" : "a file") + ". Nothing was uploaded or sent. Prices are what was quoted, not money received."));
@@ -697,6 +728,62 @@
 
   function refresh() { renderSummary(); renderTabs(); renderList(); renderDetail(); }
 
+  /* ---------- keeping the list: home screen, stored data, a reminder ---------- */
+  var isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var standalone = navigator.standalone === true || !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  var installPrompt = null;
+  function iosSafariTab() { return isIOS && !standalone; }
+
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); installPrompt = e; renderKeep(); });
+  window.addEventListener("appinstalled", function () { installPrompt = null; renderKeep(); });
+
+  function renderKeep() {
+    var mine = state.source === "mine";
+    $("keep").hidden = !mine;
+    $("keep-ios").hidden = !(mine && iosSafariTab());
+    $("keep-install").hidden = !(mine && installPrompt && !standalone);
+    $("keep-remind").disabled = !state.entries.length;
+  }
+  $("keep-install").addEventListener("click", function () {
+    if (!installPrompt) return;
+    var p = installPrompt; installPrompt = null;
+    p.prompt();
+    Promise.resolve(p.userChoice).then(renderKeep, renderKeep);
+  });
+  $("keep-remind").addEventListener("click", function () { downloadReminder($("keep-note")); });
+
+  /* a calendar file for 9:00 a week from today that opens this list; it holds no customer data */
+  function downloadReminder(noteEl) {
+    var today = ML.localToday();
+    var url = location.href.split(/[?#]/)[0] + "?start=mine";
+    var blob = new Blob([ML.reminderICS(today, url)], { type: "text/calendar" });
+    var a = el("a"); a.href = URL.createObjectURL(blob); a.download = "recoverai-reminder.ics";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    var msg = "Reminder for " + E.fmtDate(E.parseDate(ML.addDays(today, 7))) + " at 9:00 downloaded. If your calendar didn’t open, open the file.";
+    if (noteEl) noteEl.textContent = msg;
+    announce(msg);
+  }
+
+  /* ask the browser not to clear the list when space runs low (Chrome decides quietly; Firefox may ask) */
+  function keepStorage() {
+    if (!(navigator.storage && navigator.storage.persist && navigator.storage.persisted)) return;
+    navigator.storage.persisted().then(function (p) { if (!p) return navigator.storage.persist(); }).catch(function () {});
+  }
+
+  /* offline copy for the home-screen app: network first, see sw.js */
+  if ("serviceWorker" in navigator && window.isSecureContext) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
+        var urls = [location.href.split("#")[0]].concat(performance.getEntriesByType("resource").map(function (r) { return r.name; }));
+        if (reg.active) reg.active.postMessage({ cache: urls });
+      }).catch(function () { /* offline copy is optional */ });
+    });
+  }
+
   loadEntries();
-  if (state.entries.length) loadMine(); else loadSample();
+  /* the home-screen icon opens ?start=mine: straight into the owner's own list, even before it has entries */
+  var startMine = /[?&]start=mine(&|$)/.test(location.search);
+  if (state.entries.length || startMine) { loadMine(); if (startMine && state.adding) openSheet(); }
+  else loadSample();
 })();

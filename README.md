@@ -26,6 +26,7 @@ Opening the HTML files straight from disk won't load the sample data, because br
 | `demo.html`, `assets/app.css`, `src/app.js` | Demo UI: summary, list, evidence, draft, outcomes, and a printable audit report (what was found, the inquiries to follow up, and the owner's marks as pilot measures). Review state is saved in this browser only. |
 | `src/engine.js` | Pure rules engine: CSV parsing, validation, duplicates, opportunity rules, drafts, totals, and `audit()` for the report figures |
 | `src/mylist.js` | "My list": inquiries typed into the demo (saved in `localStorage` under `recoverai-mylist-v1`) turned into the same event rows the engine reads. Also builds the downloadable CSV copy. |
+| `manifest.webmanifest`, `sw.js`, `assets/icon-*.png` | Home-screen app: the icon opens `demo.html?start=mine` (straight into My list). `sw.js` is network first and keeps a copy of the site's own files so the list opens offline; it never sends anything. Bump `CACHE` in `sw.js` only if the caching logic itself changes. |
 | `data/sample-shop.csv` | Synthetic shop data, including deliberate bad rows and edge cases |
 | `data/template.csv` | Column template for loading your own file |
 | `tests/` | Browser-run engine tests |
