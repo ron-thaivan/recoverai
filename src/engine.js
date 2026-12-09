@@ -354,9 +354,12 @@
       dismissed: { handled: 0, not_lead: 0, wrong: 0, none: 0 },
       useful: 0, wrong: 0, usefulRate: null, wrongRate: null,
       draftsCopied: 0, draftsEdited: 0,
-      potential: {}, potentialUnknown: 0, bookedValue: {}, bookedNoAmount: 0 };
+      potential: {}, potentialUnknown: 0, bookedValue: {}, bookedNoAmount: 0, from: null, to: null };
     opps.forEach(function (o) {
       if (o.status === "review") { a.review++; return; }
+      /* dates covered: only rows the rules could read (a row needing a check may carry a bad date) */
+      if (typeof o.firstAt === "number" && (a.from === null || o.firstAt < a.from)) a.from = o.firstAt;
+      if (typeof o.lastAt === "number" && (a.to === null || o.lastAt > a.to)) a.to = o.lastAt;
       if (o.status !== "waiting" && o.status !== "quiet") { a.notFlagged++; return; }
       a.flagged++; a[o.status]++; a.byStage[o.stage.key]++;
       var rv = reviews[o.id] || {};
@@ -383,6 +386,34 @@
     return a;
   }
 
+  /* A plain-text copy of the audit figures that an owner can paste into a message.
+     Counts, rates and totals only: no customer names, jobs, channels or per-inquiry prices. */
+  function fmtDateYear(t) { return fmtDate(t) + ", " + new Date(t).getUTCFullYear(); }
+  function moneyText(map) { return Object.keys(map).map(function (c) { return fmtMoney(map[c], c); }).join(" + "); }
+  function ofText(n, d) { return n + " of " + d + " (" + Math.round(n / d * 100) + "%)"; }
+  function auditSummary(a, info) {
+    info = info || {};
+    var asOf = info.asOf ? parseDate(info.asOf) : null;
+    var L = ["RecoverAI audit figures (no customer names)"];
+    L.push("From " + (info.source || "a list") + (asOf !== null ? ", checked " + fmtDateYear(asOf) : "") + ". Rules " + RULES_VERSION + ".");
+    if (a.from !== null && a.to !== null) L.push("Inquiries dated " + (fmtDateYear(a.from) === fmtDateYear(a.to) ? fmtDateYear(a.from) : fmtDateYear(a.from) + " to " + fmtDateYear(a.to)) + ".");
+    L.push("Checked: " + a.checked + ". To follow up: " + a.flagged + " (" + a.waiting + " waiting on the owner, " + a.quiet + " went quiet). Need a check: " + a.review + ". Not flagged: " + a.notFlagged + ".");
+    L.push("Marked: " + a.reviewed + " of " + a.flagged + ".");
+    if (a.reviewed) {
+      L.push("Worth following up: " + ofText(a.useful, a.reviewed) + ". " + a.contacted + " followed up, " + a.booked + " booked, " + a.lost + " lost.");
+      L.push("Flagged wrongly: " + ofText(a.wrong, a.reviewed) + ". " + a.dismissed.wrong + " by mistake, " + a.dismissed.not_lead + " not a real lead.");
+      if (a.dismissed.handled || a.dismissed.none) L.push("Dismissed, in neither rate: " + a.dismissed.handled + " already handled, " + a.dismissed.none + " with no reason.");
+    }
+    L.push("Replies copied: " + a.draftsCopied + (a.draftsCopied ? " (" + a.draftsEdited + " edited first)" : "") + ".");
+    var pot = moneyText(a.potential);
+    L.push("Prices quoted on inquiries still open: " + (pot || "none stated") + (a.potentialUnknown ? " (" + a.potentialUnknown + " more with no price or currency)" : "") + ".");
+    if (a.booked) {
+      var bk = moneyText(a.bookedValue);
+      L.push("Booked after a follow-up, as entered: " + (bk || "no amount entered") + (bk && a.bookedNoAmount ? ", plus " + a.bookedNoAmount + " with no amount" : "") + ". Not proof the follow-up caused it.");
+    }
+    return L.join("\n");
+  }
+
   function run(csvText, opts) {
     var parsed = parseCSV(csvText);
     var report = validate(parsed, opts);
@@ -394,7 +425,7 @@
   var api = {
     RULES_VERSION: RULES_VERSION, EVENTS: EVENTS, CHANNELS: CHANNELS, CHANNEL_LABELS: CHANNEL_LABELS, DEFAULTS: DEFAULTS,
     parseCSV: parseCSV, parseDate: parseDate, validate: validate, buildOpportunities: buildOpportunities,
-    draftFor: draftFor, summarize: summarize, audit: audit, run: run, fmtMoney: fmtMoney, fmtDate: fmtDate
+    draftFor: draftFor, summarize: summarize, audit: audit, auditSummary: auditSummary, run: run, fmtMoney: fmtMoney, fmtDate: fmtDate
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.RecoverEngine = api;

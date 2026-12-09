@@ -158,6 +158,30 @@
       var a = E.audit(opps, rv);
       eq([a.booked, a.bookedNoAmount], [1, 1]); eq(a.bookedValue, {});
     });
+    test("audit summary: figures only, never a customer name, job or channel", function () {
+      var f = opps.filter(function (o) { return o.status === "waiting" || o.status === "quiet"; });
+      var rv = {};
+      rv[f[0].id] = { state: "booked", amount: 240, currency: "USD", copied: true, draft: "edited text" };
+      rv[f[1].id] = { state: "dismissed", reason: "wrong" };
+      rv[f[2].id] = { state: "contacted" };
+      var text = E.auditSummary(E.audit(opps, rv), { source: "sample data", asOf: "2026-12-07" });
+      opps.forEach(function (o) {
+        [o.customer, o.service, o.vehicle].filter(function (v) { return v && v.length > 2; }).forEach(function (v) {
+          eq(text.indexOf(v), -1, "summary leaks \"" + v + "\"");
+        });
+      });
+      ["Checked: 14.", "To follow up: 7 (3 waiting on the owner, 4 went quiet)", "Marked: 3 of 7.", "Worth following up: 2 of 3 (67%)", "Flagged wrongly: 1 of 3 (33%)", "Replies copied: 1 (1 edited first)", "as entered: $240", "checked Dec 7, 2026"].forEach(function (p) {
+        eq(text.indexOf(p) !== -1, true, "summary is missing \"" + p + "\"");
+      });
+      eq(/Inquiries dated [A-Z][a-z]{2} \d{1,2}, \d{4} to Dec \d{1,2}, 2026\./.test(text), true, "summary gives the date range covered");
+      var a0 = E.audit(opps, {});
+      eq(a0.to <= E.parseDate("2026-12-07T23:59"), true, "the range never runs past the check date: rows needing a check are left out");
+    });
+    test("audit summary: no rates or bookings before anything is marked", function () {
+      var text = E.auditSummary(E.audit(opps, {}), {});
+      eq(text.indexOf("Marked: 0 of 7.") !== -1, true, "says nothing is marked yet");
+      eq(text.indexOf("Worth following up"), -1); eq(text.indexOf("Flagged wrongly"), -1); eq(text.indexOf("Booked after"), -1);
+    });
     test("thresholds are configurable", function () {
       var r = E.run(sample, { asOf: "2026-12-07", quietDays: 7 });
       eq(byId(r.opportunities, "demo-001").status, "recent");

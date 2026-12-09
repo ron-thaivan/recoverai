@@ -217,6 +217,8 @@ body.report-open .controls, body.report-open .app-bar-actions { display: none; }
 .report-table td:first-child { font-weight: 500; }
 .report-table .num { white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 .report-foot { margin: 36px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-soft); }
+.report-share-text { margin: 16px 0; padding: 16px 18px; background: var(--stock); border: 1px solid var(--line); font-family: var(--font-ui); font-size: var(--step--1); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink-dark); }
+.report-share-text:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (max-width: 760px) {
   .report { padding-top: 16px; }
   .report-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; }

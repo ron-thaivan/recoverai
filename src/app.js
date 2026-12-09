@@ -183,6 +183,25 @@
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
     });
     body.appendChild(dl);
+    /* wipe the list and its marks from this browser; a second press within 5 seconds confirms */
+    var del = el("button", "btn btn-quiet", "Delete my list"); del.type = "button";
+    del.disabled = !n;
+    var armed = false, disarm = null;
+    del.addEventListener("click", function () {
+      if (!armed) {
+        armed = true; del.textContent = "Press again to delete";
+        announce("Press again to delete all " + plural(n, "inquiry", "inquiries") + " and your marks from this browser. It can’t be undone.");
+        disarm = setTimeout(function () { armed = false; del.textContent = "Delete my list"; }, 5000);
+        return;
+      }
+      clearTimeout(disarm);
+      try { localStorage.removeItem(MYLIST_KEY); localStorage.removeItem(MYLIST_REVIEWS_KEY); } catch (e) { /* nothing stored */ }
+      state.entries = []; state.selected = null; state.editing = null;
+      loadMine();
+      announce("Your list and your marks were deleted from this browser");
+      var sum = document.querySelector(".import-report summary"); if (sum) sum.focus();
+    });
+    body.appendChild(del);
     body.appendChild(el("p", "rules-version", "Rules version " + E.RULES_VERSION));
   }
 
@@ -645,6 +664,25 @@
         : "No bookings marked yet."));
     }
     sheet.appendChild(s3);
+
+    /* figures to send back: counts and totals only, shown in full before they are copied */
+    var s4 = el("section", "report-sec report-share no-print");
+    s4.setAttribute("aria-labelledby", "share-title");
+    var h4 = el("h2", null, "Send the figures, not the names"); h4.id = "share-title"; s4.appendChild(h4);
+    s4.appendChild(el("p", null, "Trying RecoverAI with us? Copy this and paste it into your reply. It has counts and totals only: no customer names, jobs or messages. What you see below is all of it."));
+    var shareText = E.auditSummary(a, { source: state.source === "sample" ? "sample data" : state.source === "mine" ? "inquiries typed in by hand" : "a file", asOf: state.opts.asOf });
+    var pre = el("pre", "report-share-text", shareText); pre.id = "share-text"; pre.tabIndex = 0;
+    pre.setAttribute("aria-label", "Figures to send");
+    s4.appendChild(pre);
+    var copyFig = el("button", "btn btn-primary", "Copy the figures"); copyFig.type = "button";
+    copyFig.addEventListener("click", function () {
+      var ok = function () { copyFig.textContent = "Copied"; announce("Figures copied"); setTimeout(function () { copyFig.textContent = "Copy the figures"; }, 1600); };
+      var manual = function () { var rg = document.createRange(); rg.selectNodeContents(pre); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(rg); announce("Text selected. Copy it with your keyboard or the share menu"); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(shareText).then(ok, manual);
+      else manual();
+    });
+    s4.appendChild(copyFig);
+    sheet.appendChild(s4);
 
     sheet.appendChild(el("p", "report-foot", "Made in this browser by the RecoverAI demo from " + (state.source === "sample" ? "sample data" : state.source === "mine" ? "inquiries typed in by hand" : "a file") + ". Nothing was uploaded or sent. Prices are what was quoted, not money received."));
     r.appendChild(sheet);
