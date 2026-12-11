@@ -212,7 +212,28 @@
       $("c-" + v).textContent = opps.filter(function (o) { return inView(o, v); }).length;
     });
     document.querySelectorAll(".tab").forEach(function (t) { t.setAttribute("aria-selected", String(t.dataset.view === state.view)); });
+    revealTab();
   }
+
+  /* On narrow screens the tabs scroll sideways in one row. Keep the selected tab in view
+     (moving the row only, never the page) and fade whichever edge has more tabs past it. */
+  var tabRow = document.querySelector(".tabs");
+  function tabEdges() {
+    var more = tabRow.scrollWidth - tabRow.clientWidth;
+    tabRow.classList.toggle("more-left", more > 1 && tabRow.scrollLeft > 1);
+    tabRow.classList.toggle("more-right", more > 1 && tabRow.scrollLeft < more - 1);
+  }
+  function revealTab() {
+    var sel = tabRow.querySelector('[aria-selected="true"]');
+    if (sel && tabRow.scrollWidth > tabRow.clientWidth) {
+      var pad = 24, left = sel.offsetLeft, right = left + sel.offsetWidth; /* .tabs is position: relative, so offsets are within the row */
+      if (left - pad < tabRow.scrollLeft) tabRow.scrollLeft = Math.max(0, left - pad);
+      else if (right + pad > tabRow.scrollLeft + tabRow.clientWidth) tabRow.scrollLeft = right + pad - tabRow.clientWidth;
+    }
+    tabEdges();
+  }
+  tabRow.addEventListener("scroll", tabEdges, { passive: true });
+  window.addEventListener("resize", revealTab);
 
   var STATUS_TEXT = { waiting: "Waiting on you", quiet: "Went quiet", review: "Needs a check", excluded: "Not flagged", recent: "Too recent" };
   var REVIEW_TEXT = { contacted: "Contacted", booked: "Booked", lost: "Lost", dismissed: "Dismissed" };
